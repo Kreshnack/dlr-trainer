@@ -54,3 +54,29 @@
 .bcell svg { width: 100%; height: 100%; display: block; fill: #fff; }
 .bcell:hover { background: rgba(255,255,255,.14); }
 .bcell.on { background: rgba(242,169,0,.22); border-color: var(--amber); transform: scale(.94); }
+
+/* Tracking / Multitasking */
+.trk { display: block; width: 100%; border-radius: 10px; border: 1px solid rgba(255,255,255,.12); cursor: crosshair; background: #0a1a2d; }
+.mt-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; align-items: start; }
+.mt-title { font: 600 .78rem var(--head); letter-spacing: .2em; text-transform: uppercase; color: rgba(255,255,255,.55); margin: 0 0 8px; }
+.mt-title small { letter-spacing: 0; text-transform: none; font-family: var(--body); }
+.gauges { display: grid; gap: 8px; margin-bottom: 18px; }
+.gauge { display: grid; grid-template-columns: 74px 1fr auto; gap: 10px; align-items: center; background: rgba(255,255,255,.05); border: 1.5px solid rgba(255,255,255,.14); border-radius: 8px; padding: 10px 12px; color: #fff; cursor: pointer; font: 600 .95rem var(--body); text-align: left; transition: background .15s, border-color .15s; }
+.gauge:hover { background: rgba(255,255,255,.1); }
+.g-name kbd, .abtn kbd { margin-left: 6px; font: 700 .72rem var(--body); background: rgba(255,255,255,.14); border-radius: 4px; padding: 1px 6px; }
+.g-track { position: relative; height: 12px; background: rgba(255,255,255,.1); border-radius: 6px; }
+.g-safe { position: absolute; left: 25%; width: 50%; top: 0; bottom: 0; background: rgba(79,224,160,.28); border-radius: 6px; }
+.g-needle { position: absolute; top: -4px; width: 4px; height: 20px; background: #fff; border-radius: 2px; transform: translateX(-2px); left: 50%; transition: left .1s linear; }
+.g-lamp { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: rgba(255,255,255,.18); width: 62px; text-align: right; }
+.gauge.alarm { border-color: #ff7a73; background: rgba(255,122,115,.14); animation: blinkb .6s steps(2) infinite; }
+.gauge.alarm .g-lamp { color: #ff7a73; }
+.gauge.okf { border-color: #4fe0a0; } .gauge.nof { border-color: #ff7a73; }
+@keyframes blinkb { 50% { background: rgba(255,122,115,.28); } }
+.audio { background: rgba(255,255,255,.05); border: 1.5px solid rgba(255,255,255,.14); border-radius: 8px; padding: 14px; }
+.adigit { text-align: center; font: 800 3.4rem/1.2 var(--head); color: #5cc8ff; min-height: 1.2em; }
+.adigit.in { animation: appear .18s ease-out; }
+.abtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.abtn { font-size: .9rem; padding: 12px 8px; color: #fff; }
+.abtn.g { background: #1f9d63; } .abtn.r { background: #c4342d; }
+.abtn.ok { outline: 3px solid #fff; } .abtn.no { outline: 3px solid #f2a900; }
+@media (max-width: 760px) { .mt-grid { grid-template-columns: 1fr; } }
