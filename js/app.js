@@ -4,7 +4,7 @@
 
   const EXERCISES = [
     { id: 'kopfrechnen', title: 'Kopfrechnen', tag: 'Mathematik', desc: 'Rechnen unter Zeitdruck: Grundrechenarten, Prozent, Dreisatz, Flug- und Treibstoffaufgaben.', module: Kopfrechnen },
-    { id: 'merkfaehigkeit', title: 'Merkfähigkeit', tag: 'Gedächtnis', desc: 'Zahlenfolgen merken, rückwärts wiedergeben und N-Back.' },
+    { id: 'merkfaehigkeit', title: 'Merkfähigkeit', tag: 'Gedächtnis', desc: 'Zahlenfolgen merken und vorwärts oder rückwärts wiedergeben. Die Folge wird immer länger.', module: Merkfaehigkeit },
     { id: 'konzentration', title: 'Konzentration', tag: 'Aufmerksamkeit', desc: 'Lange, eintönige Aufgaben ohne Fehler durchhalten.' },
     { id: 'tracking', title: 'Tracking', tag: 'Psychomotorik', desc: 'Ein bewegliches Ziel mit der Maus im Fadenkreuz halten.' },
     { id: 'multitasking', title: 'Multitasking', tag: 'Mehrfachaufgaben', desc: 'Tracking, Rechnen und Signale gleichzeitig bewältigen.' },

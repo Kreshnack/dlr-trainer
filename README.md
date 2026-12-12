@@ -9,7 +9,7 @@ Alle Aufgaben sind **selbst erstellt** und im Stil der bekannten Testbereiche ge
 | Übung | Status |
 |---|---|
 | Kopfrechnen (3 Stufen, 1–3 Min.) | fertig |
-| Merkfähigkeit / N-Back | geplant |
+| Merkfähigkeit (Zahlenfolgen vor-/rückwärts) | fertig |
 | Konzentration | geplant |
 | Tracking | geplant |
 | Multitasking | geplant |
@@ -31,4 +31,5 @@ Werden im `localStorage` des Browsers gespeichert (Schlüssel `dlr-trainer-v1`).
 - `css/style.css` – dunkles Cockpit-Design
 - `js/storage.js` – Ergebnisse speichern
 - `js/app.js` – Startseite und Navigation
-- `js/kopfrechnen.js` – Übung Kopfrechnen (jede weitere Übung bekommt eine eigene Datei)
+- `js/kopfrechnen.js` – Übung Kopfrechnen
+- `js/merkfaehigkeit.js` – Übung Merkfähigkeit (jede weitere Übung bekommt eine eigene Datei)
