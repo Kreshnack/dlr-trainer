@@ -29,10 +29,6 @@ function planeSvg() {
   </svg>`;
 }
 
-function cloudSvg(w, o) {
-  return `<svg class="cloud" style="width:${w}px;opacity:${o}" viewBox="0 0 200 70" aria-hidden="true"><g fill="#fff"><ellipse cx="60" cy="48" rx="46" ry="18"/><ellipse cx="108" cy="40" rx="50" ry="24"/><ellipse cx="150" cy="50" rx="40" ry="16"/><ellipse cx="90" cy="30" rx="30" ry="18"/></g></svg>`;
-}
-
 /* ---------- Gemeinsame Bausteine ---------- */
 function moduleCard(m) {
   const best = Store.best(m.id);
@@ -55,81 +51,53 @@ function setupReveal(root) {
 
 /* ---------- Startseite ---------- */
 function pageHome() {
-  const n = Modules.list.length;
-  const totalMin = Math.round((Modules.inTestOrder().reduce((a, m) => a + m.testMinutes, 0) + 10) / 5) * 5;
+  const mods = Modules.inTestOrder();
+  const totalMin = Math.round((mods.reduce((a, m) => a + m.testMinutes, 0) + 10) / 5) * 5;
   App.root.innerHTML = `
-    <section class="hero" id="hero">
-      <div class="hero-sky"></div>
-      <div class="hero-sun"></div>
-      <div class="hero-stars"></div>
-      <div class="hero-scale" aria-hidden="true">${[40, 35, 30, 25, 20, 15].map(v => `<span>FL${v * 10}</span>`).join('')}</div>
-      <div class="layer l1">${cloudSvg(380, .55)}</div>
-      <div class="layer l2">${cloudSvg(260, .35)}</div>
-      <div class="layer l3">${cloudSvg(520, .22)}</div>
-      <div class="hero-plane"><div class="plane-bob">${planeSvg()}<div class="contrail"></div></div></div>
-      <div class="hero-copy wrap">
-        <p class="eyebrow">Eignungstest-Training · Piloten</p>
-        <h1>Gut vorbereitet<br>in den Testtag.</h1>
-        <p class="hero-lead">Zwölf Übungsmodule, ein vollständiger Testdurchlauf und eine Bewertung von A bis F. Alle Aufgaben sind selbst erstellt und wiederholen sich nicht.</p>
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <h1>Eignungstest üben, ohne Umwege.</h1>
+        <p class="hero-lead">${mods.length} Module, ein kompletter Testdurchlauf von etwa ${totalMin} Minuten und eine Bewertung von A bis F. Alle Aufgaben sind selbst erstellt und wiederholen sich nicht.</p>
         <div class="hero-cta">
-          <a class="btn btn-primary btn-lg" href="#/test">Test starten<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          <a class="btn btn-ghost-light btn-lg" href="#/ergebnisse">Meine Ergebnisse</a>
+          <a class="btn btn-primary btn-lg" href="#/test">Test starten<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn-outline btn-lg" href="#/ergebnisse">Ergebnisse</a>
         </div>
       </div>
-      <div class="hero-strip wrap">
-        <div><b data-count="${n}">0</b><span>Übungsmodule</span></div>
-        <div><b>A–F</b><span>Bewertung je Modul</span></div>
-        <div><b data-count="${totalMin}">0</b><span>Minuten Komplett-Test</span></div>
-        <div><b>0</b><span>Wiederholte Aufgaben</span></div>
-      </div>
+      <div class="hero-plane"><div class="plane-bob">${planeSvg()}</div></div>
     </section>
 
-    <section class="section wrap" id="ablauf">
-      <p class="eyebrow dark" data-reveal>So funktioniert es</p>
-      <h2 class="h2" data-reveal>In drei Schritten zum Überblick</h2>
+    <section class="section wrap">
+      <h2 class="h2" data-reveal>Module</h2>
+      <div class="mgrid">${mods.map(m => {
+        const best = Store.best(m.id), g = best ? Grade.of(best.score) : null;
+        return `<a class="mc" href="#/modul/${m.id}" data-reveal>${icon(m.id, 22)}<b>${m.title}</b><small>${m.blurb}</small>
+          <div class="mf"><span>ca. ${m.testMinutes} Min.</span>${g ? `<em class="badge" style="--c:${Grade.color(g)}" title="Beste Note">${g}</em>` : '<em class="badge empty" title="Noch nicht geübt">–</em>'}</div></a>`;
+      }).join('')}</div>
+    </section>
+
+    <section class="section wrap">
+      <h2 class="h2" data-reveal>So funktioniert es</h2>
       <div class="steps">
-        <div class="step" data-reveal><span class="step-n">01</span><h3>Test wählen</h3><p>Entweder ein einzelnes Modul gezielt üben oder den kompletten Testdurchlauf wie am echten Testtag absolvieren.</p></div>
-        <div class="step" data-reveal><span class="step-n">02</span><h3>Aufgaben lösen</h3><p>Jede Runde erzeugt neue Aufgaben. Was du schon gesehen hast, kommt nicht noch einmal vor.</p></div>
-        <div class="step" data-reveal><span class="step-n">03</span><h3>Bewertung ansehen</h3><p>Du bekommst je Modul eine Note von A bis F und im Komplett-Test eine Gesamtnote mit Stärken und Schwächen.</p></div>
+        <div class="step" data-reveal><span class="step-n">1</span><h3>Test wählen</h3><p>Ein einzelnes Modul gezielt üben oder den kompletten Testdurchlauf absolvieren, wie am Testtag.</p></div>
+        <div class="step" data-reveal><span class="step-n">2</span><h3>Aufgaben lösen</h3><p>Jede Runde erzeugt neue Aufgaben. Was du schon gesehen hast, kommt nicht noch einmal vor.</p></div>
+        <div class="step" data-reveal><span class="step-n">3</span><h3>Bewertung ansehen</h3><p>Du bekommst je Modul eine Note von A bis F und im kompletten Test eine Gesamtnote mit Stärken und Schwächen.</p></div>
       </div>
     </section>
 
-    <section class="section wrap" id="bewertung">
-      <p class="eyebrow dark" data-reveal>Bewertung</p>
-      <h2 class="h2" data-reveal>Von A bis F</h2>
+    <section class="section wrap">
+      <h2 class="h2" data-reveal>Bewertung</h2>
       <div class="scale">${[['A', '90–100', 'Sehr gut', 'Sehr sicher, auch unter Zeitdruck.'], ['B', '78–89', 'Gut', 'Solide Leistung mit kleinen Lücken.'], ['C', '65–77', 'Befriedigend', 'Mittelfeld. Gezieltes Training lohnt sich.'], ['D', '50–64', 'Ausreichend', 'Knapp. Deutlicher Übungsbedarf.'], ['E', '35–49', 'Mangelhaft', 'Grundlagen noch nicht sicher.'], ['F', '0–34', 'Ungenügend', 'Hier fehlt noch viel Übung.']].map(g => `
         <div class="scale-item" data-reveal style="--c:${Grade.color(g[0])}"><b>${g[0]}</b><i>${g[1]} Punkte</i><strong>${g[2]}</strong><span>${g[3]}</span></div>`).join('')}
       </div>
     </section>
 
-    <section class="section tinted">
-      <div class="wrap">
-        <p class="eyebrow dark" data-reveal>Module</p>
-        <h2 class="h2" data-reveal>Das wird geübt</h2>
-        <div class="mgrid">${Modules.inTestOrder().map(m => `
-          <a class="mtile" href="#/modul/${m.id}" data-reveal>${icon(m.id, 28)}<b>${m.title}</b><small>${GROUPS.find(g => g.id === m.group).title}</small></a>`).join('')}
-        </div>
-        <div class="center" data-reveal><a class="btn btn-dark btn-lg" href="#/test">Zur Test-Auswahl</a></div>
-      </div>
-    </section>
-
     <section class="section wrap">
       <div class="notice" data-reveal>
-        <b>Wichtiger Hinweis</b>
-        <p>Dieses Projekt ist ein privates Übungsangebot und nicht mit dem DLR oder einer Fluggesellschaft verbunden. Die echten Testaufgaben sind nicht öffentlich. Hier üben wir die bekannten Aufgabentypen mit eigenen Aufgaben. Das ersetzt keine offizielle Vorbereitung.</p>
+        <b>Hinweis</b>
+        <p>Dies ist ein privates Übungsangebot und nicht mit dem DLR oder einer Fluggesellschaft verbunden. Die echten Testaufgaben sind nicht öffentlich. Hier üben wir die bekannten Aufgabentypen mit eigenen Aufgaben. Das ersetzt keine offizielle Vorbereitung.</p>
       </div>
     </section>`;
-
-  const hero = App.root.querySelector('#hero');
-  const onMove = (e) => {
-    const r = hero.getBoundingClientRect();
-    hero.style.setProperty('--mx', ((e.clientX - r.left) / r.width - .5).toFixed(3));
-    hero.style.setProperty('--my', ((e.clientY - r.top) / r.height - .5).toFixed(3));
-  };
-  if (!U.reduced) hero.addEventListener('pointermove', onMove);
-  UI.animateRings(App.root);
   setupReveal(App.root);
-  return () => hero.removeEventListener('pointermove', onMove);
 }
 
 /* ---------- Test-Auswahl ---------- */

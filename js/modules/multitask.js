@@ -52,7 +52,7 @@
               <button class="gauge" type="button" data-i="${i}"><span class="g-name">${g.n}<kbd>${g.k.toUpperCase()}</kbd></span>
               <span class="g-track"><i class="g-safe"></i><i class="g-needle"></i></span><span class="g-lamp">Warnung</span></button>`).join('')}</div>
             <div class="mt-title">Audio ${showDigits ? '' : '<small>(nur Ton)</small>'}</div>
-            <div class="audio"><div class="adigit" id="dg">${showDigits ? '' : '🔊'}</div>
+            <div class="audio"><div class="adigit" id="dg">${showDigits ? '' : '<span class="alisten">Höre auf die Zahlen</span>'}</div>
               <div class="abtns"><button class="mbtn abtn g" type="button" id="bg">Grün · 3× gerade <kbd>1</kbd></button><button class="mbtn abtn r" type="button" id="br">Rot · 3× ungerade <kbd>2</kbd></button></div></div>
           </div>
         </div>`;

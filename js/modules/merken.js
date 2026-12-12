@@ -35,7 +35,7 @@
 
       const hud = () => `<div class="m-hud">
         <div class="m-box"><b>${g.len}</b><span>Länge</span></div>
-        <div class="m-box"><b class="warn">${'♥'.repeat(g.lives)}<i style="opacity:.25;font-style:normal">${'♥'.repeat(LIVES - g.lives)}</i></b><span>Leben</span></div>
+        <div class="m-box"><b class="warn">${g.lives} / ${LIVES}</b><span>Leben</span></div>
         <div class="m-box"><b class="good">${g.correct}</b><span>Richtig</span></div></div>`;
 
       function round() {
