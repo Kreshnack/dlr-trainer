@@ -62,7 +62,7 @@ const Store = (() => {
   window.addEventListener('pagehide', flush);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
 
-  const seenSets = {};
+  const seenSets = {}, lastBank = {};
   function setFor(mod) {
     if (!seenSets[mod]) seenSets[mod] = new Set(load().seen[mod] || []);
     return seenSets[mod];
@@ -101,9 +101,10 @@ const Store = (() => {
       if (!pool.length) {
         bank.forEach(q => set.delete(q.id));
         load().seen[mod] = (load().seen[mod] || []).filter(k => set.has(k));
-        pool = bank;
+        pool = bank.filter(q => q.id !== lastBank[mod]);   // nicht dieselbe Frage direkt nochmal
       }
       const q = U.pick(pool);
+      lastBank[mod] = q.id;
       remember(mod, q.id);
       return q;
     },
