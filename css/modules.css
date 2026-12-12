@@ -1,0 +1,38 @@
+/* Bausteine für die Übungen innerhalb der dunklen Bühne (.stage) */
+.m-hud { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 12px; font-variant-numeric: tabular-nums; }
+.m-box { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: 8px 16px; min-width: 96px; text-align: center; }
+.m-box b { display: block; font: 700 1.7rem/1.1 var(--head); }
+.m-box span { font-size: .7rem; color: rgba(255,255,255,.6); text-transform: uppercase; letter-spacing: .12em; }
+.m-box .good, .good { color: #4fe0a0; } .m-box .bad, .bad { color: #ff7a73; } .warn { color: var(--amber); }
+.m-bar { height: 5px; background: rgba(255,255,255,.1); border-radius: 3px; overflow: hidden; margin-bottom: 26px; }
+.m-bar > i { display: block; height: 100%; width: 100%; background: #4fe0a0; }
+.m-bar.low > i { background: #ff7a73; }
+.m-center { text-align: center; }
+.m-q { font: 700 clamp(2.4rem, 8vw, 4.2rem)/1.1 var(--head); letter-spacing: .02em; min-height: 1.2em; font-variant-numeric: tabular-nums; padding-top: 36px; }
+.m-ctx { color: rgba(255,255,255,.65); min-height: 1.5em; margin-top: 6px; }
+.m-answer { display: flex; gap: 10px; justify-content: center; margin-top: 22px; }
+.m-answer input { width: min(260px, 60%); text-align: center; font: 700 2.2rem var(--head); letter-spacing: .06em; padding: 10px; background: rgba(0,0,0,.35); color: #fff; border: 2px solid rgba(255,255,255,.2); border-radius: 8px; transition: border-color .15s, box-shadow .15s; font-variant-numeric: tabular-nums; }
+.m-answer input:focus { outline: none; border-color: #5cc8ff; box-shadow: 0 0 0 4px rgba(92,200,255,.18); }
+.m-hint { text-align: center; color: rgba(255,255,255,.5); font-size: .82rem; margin-top: 14px; }
+.flash-ok .m-answer input { border-color: #4fe0a0; box-shadow: 0 0 0 4px rgba(79,224,160,.25); }
+.flash-bad .m-answer input { border-color: #ff7a73; box-shadow: 0 0 0 4px rgba(255,122,115,.25); }
+.shake { animation: shake .3s; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.mbtn { background: var(--amber); color: #1b1300; border: 0; border-radius: 8px; padding: 12px 24px; font: 700 1.05rem var(--body); cursor: pointer; transition: transform .15s, filter .15s; }
+.mbtn:hover { filter: brightness(1.08); } .mbtn:active { transform: scale(.97); }
+.mbtn.ghost { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.35); }
+.m-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 22px; }
+.m-opt { background: rgba(255,255,255,.07); border: 1.5px solid rgba(255,255,255,.18); color: #fff; border-radius: 8px; padding: 14px 12px; font: 600 1.05rem var(--body); cursor: pointer; text-align: left; display: flex; gap: 12px; align-items: center; transition: background .15s, border-color .15s, transform .15s; }
+.m-opt:hover { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.5); transform: translateY(-2px); }
+.m-opt .k { font: 800 1.2rem var(--head); color: var(--amber); min-width: 1.2em; }
+.m-opt.right { background: rgba(79,224,160,.2); border-color: #4fe0a0; }
+.m-opt.wrong { background: rgba(255,122,115,.2); border-color: #ff7a73; }
+.m-opt[disabled] { cursor: default; transform: none; }
+.digit { font: 800 clamp(5rem, 22vw, 9rem)/1.2 var(--head); color: #5cc8ff; height: 1.3em; text-align: center; font-variant-numeric: tabular-nums; }
+.m-fb { font: 800 2.6rem var(--head); text-transform: uppercase; margin-top: 30px; }
+.m-table { width: 100%; border-collapse: collapse; font-size: .92rem; margin-top: 8px; }
+.m-table th, .m-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.m-table th { color: var(--muted); font-weight: 500; font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; }
+.card-note h4 { font: 700 1.2rem var(--head); text-transform: uppercase; margin: 0 0 6px; letter-spacing: .03em; }
+.card-note .ok { color: var(--ok); font-weight: 600; } .card-note .no { color: var(--bad); font-weight: 600; }
+.card-note .nm { font-variant-numeric: tabular-nums; }
