@@ -80,3 +80,17 @@
 .abtn.g { background: #1f9d63; } .abtn.r { background: #c4342d; }
 .abtn.ok { outline: 3px solid #fff; } .abtn.no { outline: 3px solid #f2a900; }
 @media (max-width: 760px) { .mt-grid { grid-template-columns: 1fr; } }
+
+/* Würfelnetze / Figuren */
+.netbox { margin: 16px auto 8px; }
+.net { width: 100%; display: block; margin: 0 auto; }
+.cubes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; max-width: 760px; margin-left: auto; margin-right: auto; }
+.cubebtn { position: relative; background: rgba(255,255,255,.06); border: 1.5px solid rgba(255,255,255,.16); border-radius: 10px; padding: 22px 6px 8px; cursor: pointer; transition: background .15s, border-color .15s, transform .15s; }
+.cubebtn:hover { background: rgba(255,255,255,.13); border-color: rgba(255,255,255,.5); transform: translateY(-2px); }
+.cubebtn .k { position: absolute; left: 8px; top: 6px; font: 800 1.05rem var(--head); color: var(--amber); }
+.cubebtn svg { width: 100%; max-width: 150px; display: block; margin: 0 auto; }
+.cubebtn.right { background: rgba(79,224,160,.2); border-color: #4fe0a0; }
+.cubebtn.wrong { background: rgba(255,122,115,.2); border-color: #ff7a73; }
+.figref { width: 130px; margin: 14px auto 6px; background: rgba(255,255,255,.07); border-radius: 10px; padding: 10px; }
+.figref svg { display: block; width: 100%; }
+@media (max-width: 560px) { .cubes { grid-template-columns: repeat(2, 1fr); } }
