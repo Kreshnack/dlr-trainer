@@ -36,3 +36,21 @@
 .card-note h4 { font: 700 1.2rem var(--head); text-transform: uppercase; margin: 0 0 6px; letter-spacing: .03em; }
 .card-note .ok { color: var(--ok); font-weight: 600; } .card-note .no { color: var(--bad); font-weight: 600; }
 .card-note .nm { font-variant-numeric: tabular-nums; }
+
+/* Zahlenreihen */
+.m-q.seq { font-size: clamp(1.5rem, 5vw, 2.6rem); padding-top: 24px; }
+.qm { color: var(--amber); }
+/* N-Back, Gerade/Ungerade */
+.digit.nb { font-size: clamp(6rem, 24vw, 10rem); opacity: 1; }
+.digit.nb.in, .pair.in { animation: appear .18s ease-out; }
+@keyframes appear { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+.mbtn.big { padding: 18px 54px; font-size: 1.25rem; margin-top: 12px; min-width: 240px; }
+.mbtn.ok { background: #4fe0a0; } .mbtn.no { background: #ff7a73; }
+.pair { display: flex; justify-content: center; align-items: center; gap: 22px; height: 1.4em; font: 800 clamp(4rem, 17vw, 7.5rem)/1.4 var(--head); color: #5cc8ff; font-variant-numeric: tabular-nums; margin: 6px 0 10px; }
+.pair i { color: rgba(255,255,255,.35); font-style: normal; }
+/* Bourdon */
+.bgrid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; max-width: 640px; margin: 14px auto 0; }
+.bcell { background: rgba(255,255,255,.06); border: 1.5px solid rgba(255,255,255,.1); border-radius: 8px; padding: 6px; cursor: pointer; aspect-ratio: 1; transition: background .12s, border-color .12s, transform .12s; }
+.bcell svg { width: 100%; height: 100%; display: block; fill: #fff; }
+.bcell:hover { background: rgba(255,255,255,.14); }
+.bcell.on { background: rgba(242,169,0,.22); border-color: var(--amber); transform: scale(.94); }
