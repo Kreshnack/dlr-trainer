@@ -11,7 +11,6 @@
     ],
     tip: 'Steuere sanft und vorausschauend. Wer hektisch korrigiert, verliert das Ziel eher. Schau auf die Bewegungsrichtung des Rings, nicht nur auf seine aktuelle Position.',
     options: [
-      { id: 'level', label: 'Schwierigkeit', choices: [{ v: 'leicht', label: 'Leicht', sub: 'max. Note C' }, { v: 'mittel', label: 'Mittel' }, { v: 'schwer', label: 'Schwer' }] },
       { id: 'duration', label: 'Dauer', choices: [{ v: 45, label: '45 s' }, { v: 90, label: '90 s' }, { v: 120, label: '2 Min.' }] }
     ],
     defaults: { level: 'mittel', duration: 90 },
@@ -44,7 +43,7 @@
         const pct = tr.percent();
         done({
           score: Tracker.toScore(pct, level),
-          stats: [{ label: 'Zeit im Ziel', value: Math.round(pct) + ' %' }, { label: 'Ø Abstand', value: Math.round(tr.avgDist()) + ' px' }, { label: 'Längste Serie', value: U.fmtNum(tr.state.best, 1) + ' s' }, { label: 'Schwierigkeit', value: { leicht: 'Leicht', mittel: 'Mittel', schwer: 'Schwer' }[level] }]
+          stats: [{ label: 'Zeit im Ziel', value: Math.round(pct) + ' %' }, { label: 'Ø Abstand', value: Math.round(tr.avgDist()) + ' px' }, { label: 'Längste Serie', value: U.fmtNum(tr.state.best, 1) + ' s' }, { label: 'Dauer', value: duration + ' s' }]
         });
       }
       return cleanup;

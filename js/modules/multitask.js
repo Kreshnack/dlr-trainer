@@ -20,7 +20,6 @@
     ],
     tip: 'Verteile die Aufmerksamkeit: Das Tracking läuft nebenbei, kurze Blicke auf die Instrumente, die Ohren bei den Zahlen. Mit Kopfhörern geht es leichter.',
     options: [
-      { id: 'level', label: 'Schwierigkeit', choices: [{ v: 'leicht', label: 'Leicht', sub: 'max. Note C' }, { v: 'mittel', label: 'Mittel' }, { v: 'schwer', label: 'Schwer' }] },
       { id: 'duration', label: 'Dauer', choices: [{ v: 90, label: '1,5 Min.' }, { v: 150, label: '2,5 Min.' }, { v: 180, label: '3 Min.' }] },
       { id: 'show', label: 'Zahlen auch anzeigen', choices: [{ v: 0, label: 'Nur Ton' }, { v: 1, label: 'Ton und Anzeige' }] }
     ],

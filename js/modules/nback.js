@@ -24,7 +24,7 @@
       'Drückst du ohne Übereinstimmung, kostet das Punkte.'
     ],
     tip: 'Sprich dir die letzten Buchstaben leise vor und „schiebe“ sie in Gedanken weiter. Bei 2-Back merkst du dir immer zwei.',
-    options: [{ id: 'n', label: 'Schwierigkeit', choices: [{ v: 1, label: '1-Back', sub: 'max. Note C' }, { v: 2, label: '2-Back' }, { v: 3, label: '3-Back', sub: 'sehr schwer' }] }],
+    options: [],
     defaults: { n: 2 },
     test: { n: 2 },
 

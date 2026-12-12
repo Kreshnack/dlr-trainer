@@ -47,7 +47,6 @@
     ],
     tip: 'Prüfe zuerst die Unterschiede zwischen den Zahlen. Wenn sie sich nicht gleichmäßig ändern, schau auf jede zweite Zahl getrennt.',
     options: [
-      { id: 'level', label: 'Schwierigkeit', choices: [{ v: 'leicht', label: 'Leicht', sub: 'max. Note C' }, { v: 'mittel', label: 'Mittel' }, { v: 'schwer', label: 'Schwer' }] },
       { id: 'duration', label: 'Dauer', choices: [{ v: 120, label: '2 Min.' }, { v: 180, label: '3 Min.' }, { v: 300, label: '5 Min.' }] }
     ],
     defaults: { level: 'mittel', duration: 180 },

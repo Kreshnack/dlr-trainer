@@ -64,7 +64,6 @@
     ],
     tip: 'Such eine auffällige Stelle der Figur (zum Beispiel eine Ecke oder eine Lücke) und verfolge sie von der Ausgangsfigur zu jeder Antwort.',
     options: [
-      { id: 'level', label: 'Schwierigkeit', choices: [{ v: 'leicht', label: 'Leicht', sub: '6 Felder, max. Note C' }, { v: 'mittel', label: 'Mittel', sub: '7 Felder' }, { v: 'schwer', label: 'Schwer', sub: '8 Felder' }] },
       { id: 'duration', label: 'Dauer', choices: [{ v: 90, label: '1,5 Min.' }, { v: 150, label: '2,5 Min.' }, { v: 210, label: '3,5 Min.' }] }
     ],
     defaults: { level: 'mittel', duration: 150 },

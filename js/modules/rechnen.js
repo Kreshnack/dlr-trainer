@@ -41,7 +41,6 @@
     ],
     tip: 'Rechne in Schritten (zum Beispiel 47 × 6 = 40 × 6 + 7 × 6) und lass dich von einer schwierigen Aufgabe nicht aufhalten. Leer lassen und Enter überspringt sie.',
     options: [
-      { id: 'level', label: 'Schwierigkeit', choices: [{ v: 'leicht', label: 'Leicht', sub: 'max. Note C' }, { v: 'mittel', label: 'Mittel', sub: '3-stellig, ÷, nm' }, { v: 'schwer', label: 'Schwer', sub: '%, Dreisatz, l/h' }] },
       { id: 'duration', label: 'Dauer', choices: [{ v: 60, label: '1 Min.' }, { v: 120, label: '2 Min.' }, { v: 180, label: '3 Min.' }] }
     ],
     defaults: { level: 'mittel', duration: 120 },

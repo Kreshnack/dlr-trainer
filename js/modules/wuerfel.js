@@ -147,7 +147,6 @@
     ],
     tip: 'Suche zuerst Symbole, die im Netz gegenüberliegen (durch eine Zelle getrennt in einer Reihe). Die können nie zusammen sichtbar sein. Dann prüfst du, welche Symbole an einer Ecke zusammenstoßen und in welcher Reihenfolge.',
     options: [
-      { id: 'level', label: 'Schwierigkeit', choices: [{ v: 'leicht', label: 'Leicht', sub: 'max. Note C' }, { v: 'mittel', label: 'Mittel' }, { v: 'schwer', label: 'Schwer', sub: 'nur Spiegelungen' }] },
       { id: 'duration', label: 'Dauer', choices: [{ v: 120, label: '2 Min.' }, { v: 180, label: '3 Min.' }, { v: 240, label: '4 Min.' }] }
     ],
     defaults: { level: 'mittel', duration: 180 },
