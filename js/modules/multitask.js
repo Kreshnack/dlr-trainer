@@ -24,6 +24,16 @@
       { id: 'duration', label: 'Dauer', choices: [{ v: 90, label: '1,5 Min.' }, { v: 150, label: '2,5 Min.' }, { v: 180, label: '3 Min.' }] },
       { id: 'show', label: 'Zahlen auch anzeigen', choices: [{ v: 0, label: 'Nur Ton' }, { v: 1, label: 'Ton und Anzeige' }] }
     ],
+    extra: '<div class="opt"><span class="opt-l">Ton</span><button type="button" class="btn btn-outline" id="soundtest">Ton testen</button> <span class="small" id="soundmsg"></span></div>',
+    afterIntro(root) {
+      const btn = root.querySelector('#soundtest'), msg = root.querySelector('#soundmsg');
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        Sound.beep(660, 120, 0.1);
+        if (Sound.speak('Eins, zwei, drei')) msg.textContent = 'Du solltest „Eins, zwei, drei“ hören. Sonst prüfe die Lautstärke.';
+        else msg.textContent = 'Dein Browser kann keine Sprache ausgeben. Die Zahlen werden dann auf dem Bildschirm angezeigt.';
+      });
+    },
     defaults: { level: 'mittel', duration: 150, show: 0 },
     test: { level: 'mittel', duration: 180, show: 0 },
 

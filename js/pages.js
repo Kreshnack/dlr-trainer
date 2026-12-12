@@ -56,6 +56,7 @@ function setupReveal(root) {
 /* ---------- Startseite ---------- */
 function pageHome() {
   const n = Modules.list.length;
+  const totalMin = Math.round((Modules.inTestOrder().reduce((a, m) => a + m.testMinutes, 0) + 10) / 5) * 5;
   App.root.innerHTML = `
     <section class="hero" id="hero">
       <div class="hero-sky"></div>
@@ -78,7 +79,7 @@ function pageHome() {
       <div class="hero-strip wrap">
         <div><b data-count="${n}">0</b><span>Übungsmodule</span></div>
         <div><b>A–F</b><span>Bewertung je Modul</span></div>
-        <div><b data-count="60">0</b><span>Minuten Komplett-Test</span></div>
+        <div><b data-count="${totalMin}">0</b><span>Minuten Komplett-Test</span></div>
         <div><b>0</b><span>Wiederholte Aufgaben</span></div>
       </div>
     </section>
@@ -90,6 +91,14 @@ function pageHome() {
         <div class="step" data-reveal><span class="step-n">01</span><h3>Test wählen</h3><p>Entweder ein einzelnes Modul gezielt üben oder den kompletten Testdurchlauf wie am echten Testtag absolvieren.</p></div>
         <div class="step" data-reveal><span class="step-n">02</span><h3>Aufgaben lösen</h3><p>Jede Runde erzeugt neue Aufgaben. Was du schon gesehen hast, kommt nicht noch einmal vor.</p></div>
         <div class="step" data-reveal><span class="step-n">03</span><h3>Bewertung ansehen</h3><p>Du bekommst je Modul eine Note von A bis F und im Komplett-Test eine Gesamtnote mit Stärken und Schwächen.</p></div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="bewertung">
+      <p class="eyebrow dark" data-reveal>Bewertung</p>
+      <h2 class="h2" data-reveal>Von A bis F</h2>
+      <div class="scale">${[['A', '90–100', 'Sehr gut', 'Sehr sicher, auch unter Zeitdruck.'], ['B', '78–89', 'Gut', 'Solide Leistung mit kleinen Lücken.'], ['C', '65–77', 'Befriedigend', 'Mittelfeld. Gezieltes Training lohnt sich.'], ['D', '50–64', 'Ausreichend', 'Knapp. Deutlicher Übungsbedarf.'], ['E', '35–49', 'Mangelhaft', 'Grundlagen noch nicht sicher.'], ['F', '0–34', 'Ungenügend', 'Hier fehlt noch viel Übung.']].map(g => `
+        <div class="scale-item" data-reveal style="--c:${Grade.color(g[0])}"><b>${g[0]}</b><i>${g[1]} Punkte</i><strong>${g[2]}</strong><span>${g[3]}</span></div>`).join('')}
       </div>
     </section>
 
@@ -177,6 +186,7 @@ function resultHtml(mod, res, grade, before, mode) {
       </div>
       ${UI.stats(res.stats || [])}
       ${res.notes ? `<div class="card-note">${res.notes}</div>` : ''}
+      ${mod.tip ? `<div class="tipbox"><b>Tipp zum Verbessern</b><p>${mod.tip}</p></div>` : ''}
     </div>`;
 }
 
@@ -202,6 +212,7 @@ function pageModule(id) {
         <div class="panel">
           <h2 class="h3">So läuft es ab</h2>
           <ul class="rules">${mod.rules.map(r => `<li>${r}</li>`).join('')}</ul>
+          ${mod.extra || ''}
           ${(mod.options || []).map(o => `
             <div class="opt"><span class="opt-l">${o.label}</span>
               <div class="seg" data-opt="${o.id}">${o.choices.map(c => `<button type="button" data-v="${c.v}" aria-pressed="${String(c.v) === String(opts[o.id])}">${c.label}${c.sub ? `<small>${c.sub}</small>` : ''}</button>`).join('')}</div>
@@ -222,6 +233,7 @@ function pageModule(id) {
       const o = mod.options.find(x => x.id === seg.dataset.opt);
       opts[o.id] = typeof o.choices[0].v === 'number' ? Number(v) : v;
     }));
+    if (mod.afterIntro) mod.afterIntro(App.root);
     App.root.querySelector('#go').addEventListener('click', start);
   }
 
@@ -306,12 +318,13 @@ function pageComplete() {
         <p class="eyebrow dark">Modul ${idx + 1} von ${order.length}</p>
         <h1 class="h1">${icon(m.id, 34)} ${m.title}</h1>
         <p class="page-lead">${m.blurb}</p>
-        <div class="panel"><h2 class="h3">So läuft es ab</h2><ul class="rules">${m.rules.map(r => `<li>${r}</li>`).join('')}</ul></div>
+        <div class="panel"><h2 class="h3">So läuft es ab</h2><ul class="rules">${m.rules.map(r => `<li>${r}</li>`).join('')}</ul>${m.extra || ''}</div>
         <div class="row">
           <button class="btn btn-primary btn-lg" id="go" type="button">Modul starten</button>
           <a class="btn btn-outline" href="#/test" id="quit">Test abbrechen</a>
         </div>
       </div>`;
+    if (m.afterIntro) m.afterIntro(App.root);
     App.root.querySelector('#go').addEventListener('click', run);
     App.root.querySelector('#quit').addEventListener('click', (e) => {
       if (!confirm('Test wirklich abbrechen? Er wird dann nicht gewertet.')) e.preventDefault();
