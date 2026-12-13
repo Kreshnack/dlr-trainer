@@ -57,6 +57,7 @@
       'Falsche Antworten kosten Punkte. Die Routen werden zufällig erzeugt und wiederholen sich nicht.'
     ],
     tip: 'Fahre die Route mit dem Finger nach und zähle laut nur die gefragte Kurvenart. Achte darauf, dass sich links und rechts mit der Fahrtrichtung ändern, nicht mit dem Bild.',
+    extra: '<div class="tipbox" style="margin:14px 0"><b>Wichtig: Was bedeuten L und R?</b><p><b style="color:#d98a00;font-size:1.3em">L</b> = zähle die <b>Linkskurven</b> der Route.<br><b style="color:#d98a00;font-size:1.3em">R</b> = zähle die <b>Rechtskurven</b> der Route.<br>Gezählt wird aus Sicht der Fahrenden vom grünen Start bis zum gelben Pfeil. Dann wählst du die passende Zahl.</p></div>',
     test: { duration: 180 },
 
     run(root, cfg, done) {
