@@ -11,8 +11,9 @@
     { n: 'Höhe', k: 'e', tol: 100, sg: 1, make: () => 100 * rnd(15, 45),
       svg: (d) => Instr.altimeter(d.tgt + d.cur, { lo: d.tgt - d.tol, hi: d.tgt + d.tol }) }
   ];
-  const DOUBLE_MS = 320;       // zweiter Druck innerhalb dieser Zeit = nach rechts
-  const STEP = 0.7;            // Schrittweite in Toleranzbreiten
+  const HOLD_MS = 180;         // länger gedrückt = „Halten“: Nadel läuft nach vorne
+  const HOLD_SPEED = 2.0;      // Geschwindigkeit beim Halten in Toleranzbreiten pro Sekunde
+  const STEP = 0.7;            // Schrittweite beim Antippen (nach hinten) in Toleranzbreiten
   const DRIFT = { sigma: 0.7, damp: 1.0 };     // zufälliges Wandern der Nadel (Toleranzbreiten pro Sekunde)
   const GUST_EVERY = [9, 16], GUST = [1.1, 1.5]; // Böen: plötzlicher Sprung in Toleranzbreiten
   const GRACE = 2;             // erste Sekunden ohne Wertung
@@ -30,11 +31,11 @@
     blurb: 'Wie im Cockpit: Drei Instrumente laufen von selbst aus dem grünen Bereich, du hältst sie auf Kurs und hörst nebenbei auf Zahlen mit wechselnder Regel.',
     rules: [
       'Fahrt, Kurs und Höhe wandern ständig von selbst aus dem grünen Bereich, manchmal springen sie durch eine Böe. Halte alle drei so lange wie möglich im Grünen. Beim Kurs ist die blaue Marke die „Nadel“, bei der Höhe zählt der lange weiße Zeiger.',
-      'Steuern mit Q (Fahrt), W (Kurs) und E (Höhe): <b>Einmal drücken = Nadel nach links</b>, <b>zweimal schnell hintereinander = Nadel nach rechts</b>. Mit Maus oder Finger: linke Hälfte des Instruments = nach links, rechte Hälfte = nach rechts.',
+      'Steuern mit Q (Fahrt), W (Kurs) und E (Höhe): <b>Kurz drücken = Zeiger geht einen Schritt nach hinten</b> (gegen den Uhrzeigersinn). <b>Gedrückt halten = Zeiger läuft nach vorne</b> (im Uhrzeigersinn), solange du hältst. Mit Maus oder Finger genauso: auf das Instrument tippen oder drauf halten.',
       'Daneben hörst du laufend Zahlen. Unten steht die Regel, zum Beispiel „Zahl 7 → C, Zahl 2 → V“. Drücke bei genau diesen Zahlen die passende Taste. Die Regel wechselt alle 30 Sekunden.',
       'Bewertet wird, wie lange die Instrumente im Grünen sind, und wie sicher du die Zahlen erkennst. Beides zählt.'
     ],
-    tip: 'Lass den Blick kreisen: Fahrt, Kurs, Höhe, dann kurz die Regel unten. Korrigiere früh und klein, bevor die Nadel den grünen Bereich verlässt. Bei einer Böe reicht meist ein einziger Schritt.',
+    tip: 'Lass den Blick kreisen: Fahrt, Kurs, Höhe, dann kurz die Regel unten. Korrigiere früh und klein, bevor die Nadel den grünen Bereich verlässt. Kurzes Tippen für kleine Korrekturen nach hinten, bei Böen nach vorne genau so lange halten, bis die Nadel wieder im Grünen ist.',
     extra: Sound.testHtml,
     afterIntro(root) { Sound.bindTest(root, 'Sieben. Zwei. Neun. Vier'); },
     test: { duration: 180, show: 0 },
@@ -46,16 +47,16 @@
         <div class="m-hud"><div class="m-box"><b id="t">${U.fmtTime(duration)}</b><span>Zeit</span></div>
         <div class="m-box"><b id="p" class="good">100 %</b><span>Im Grünen</span></div><div class="m-box"><b id="a">0</b><span>Zahlen erkannt</span></div></div>
         <div class="m-bar" id="bar"><i></i></div>
-        <div class="mt-title">Instrumente <small>Taste 1× = Nadel links · 2× schnell = Nadel rechts</small></div>
+        <div class="mt-title">Instrumente <small>Tippen = Zeiger zurück · Halten = Zeiger vor</small></div>
         <div class="dials">${DIALS.map((g, i) => `
-          <button class="dial" type="button" data-i="${i}" aria-label="${g.n} steuern: linke Hälfte nach links, rechte Hälfte nach rechts"><span class="dsvg"></span><span class="dname">${g.n}<kbd>${g.k.toUpperCase()}</kbd></span></button>`).join('')}</div>
+          <button class="dial" type="button" data-i="${i}" aria-label="${g.n} steuern: antippen = Zeiger zurück, halten = Zeiger vor"><span class="dsvg"></span><span class="dname">${g.n}<kbd>${g.k.toUpperCase()}</kbd></span></button>`).join('')}</div>
         <div class="mt-title">Audio ${showDigits ? '' : '<small>(nur Ton)</small>'}</div>
         <div class="audio"><div class="arule" id="rule"></div>
           <div class="adigit" id="dg">${showDigits ? '' : '<span class="alisten">Höre auf die Zahlen</span>'}</div>
           <div class="abtns"><button class="mbtn abtn g" type="button" id="bg">Grün <kbd>C</kbd></button><button class="mbtn abtn r" type="button" id="br">Rot <kbd>V</kbd></button></div></div>`;
       const $ = (s) => root.querySelector(s);
 
-      const dials = DIALS.map(g => ({ tgt: g.make(), tol: g.tol, dev: 0, cur: 0, v: 0, inT: 0, pendingSingle: false, lastT: 0 }));
+      const dials = DIALS.map(g => ({ tgt: g.make(), tol: g.tol, dev: 0, cur: 0, v: 0, inT: 0, down: null }));
       const aud = { targets: 0, hits: 0, fa: 0, miss: 0 };
       const vis = { gusts: 0, presses: 0 };
       let rule = makeRule(), items = [], lastWasTarget = false, ruleAt = 0;
@@ -73,19 +74,27 @@
 
       /* ---- Steuerung ---- */
       function shift(i, amount) { const d = dials[i]; d.dev = U.clamp(d.dev + amount, -maxDev(i), maxDev(i)); }
-      function press(i) {          // Tastatur: 1× links, 2× schnell rechts
+      /* Tippen (kürzer als HOLD_MS) = ein Schritt zurück. Halten (länger) = Zeiger läuft nach vorne, solange gehalten wird. */
+      function down(i) {
         if (!running) return;
-        const d = dials[i], now = performance.now(), step = STEP * d.tol * DIALS[i].sg;
-        vis.presses++;
-        if (d.pendingSingle && now - d.lastT <= DOUBLE_MS) { d.pendingSingle = false; d.lastT = now; shift(i, 2 * step); }
-        else { d.pendingSingle = true; d.lastT = now; shift(i, -step); }
+        const d = dials[i]; if (d.down) return;             // Tastenwiederholung und doppelte Ereignisse ignorieren
+        d.down = { holding: false, timer: setTimeout(() => { if (d.down) d.down.holding = true; }, HOLD_MS) };
       }
-      function nudge(i, dir) {     // Maus/Finger: dir -1 = links, +1 = rechts
-        if (!running) return;
-        dials[i].pendingSingle = false; vis.presses++;
-        shift(i, dir * DIALS[i].sg * STEP * dials[i].tol);
+      function up(i) {
+        const d = dials[i]; if (!d.down) return;
+        clearTimeout(d.down.timer);
+        if (!d.down.holding && running) { vis.presses++; shift(i, -STEP * d.tol * DIALS[i].sg); }
+        d.down = null;
       }
-      dEls.forEach((el, i) => el.addEventListener('click', (e) => { const r = el.getBoundingClientRect(); nudge(i, (e.clientX - r.left) < r.width / 2 ? -1 : 1); }));
+      const releaseAll = () => dials.forEach((_, i) => up(i));
+      dEls.forEach((el, i) => {
+        el.style.touchAction = 'manipulation'; el.style.userSelect = 'none'; el.style.webkitTouchCallout = 'none';
+        el.addEventListener('contextmenu', (e) => e.preventDefault());
+        el.addEventListener('pointerdown', (e) => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) { /* ignorieren */ } down(i); });
+        el.addEventListener('pointerup', () => up(i));
+        el.addEventListener('pointercancel', () => up(i));
+      });
+      window.addEventListener('blur', releaseAll);
 
       /* ---- Audio ---- */
       function nextDigit() {
@@ -119,10 +128,11 @@
       const onKey = (e) => {
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         const k = e.key.toLowerCase(), gi = DIALS.findIndex(g => g.k === k);
-        if (gi >= 0) { e.preventDefault(); if (!e.repeat) press(gi); }
+        if (gi >= 0) { e.preventDefault(); if (!e.repeat) down(gi); }
         else if (k === 'c' || k === 'v') { e.preventDefault(); if (!e.repeat) answer(k); }
       };
-      document.addEventListener('keydown', onKey);
+      const onKeyUp = (e) => { const gi = DIALS.findIndex(g => g.k === e.key.toLowerCase()); if (gi >= 0) up(gi); };
+      document.addEventListener('keydown', onKey); document.addEventListener('keyup', onKeyUp);
 
       /* ---- Ablauf ---- */
       function begin() {
@@ -149,6 +159,7 @@
           nextGust = el + rnd(GUST_EVERY[0], GUST_EVERY[1]);
         }
         dials.forEach((d, i) => {
+          if (d.down && d.down.holding) shift(i, DIALS[i].sg * HOLD_SPEED * d.tol * dt);
           if (el > GRACE) { if (Math.abs(d.dev) <= d.tol) d.inT += dt; }
           d.cur += (d.dev - d.cur) * 0.5;
           renderDial(i);
@@ -159,7 +170,7 @@
         items.forEach(it => { if (!it.handled && now - it.at > DIGIT_MS * 1.25) { it.handled = true; aud.miss++; } });
         if (el >= duration) finish();
       }
-      function cleanup() { clearInterval(tick); clearTimeout(digitTimer); document.removeEventListener('keydown', onKey); Sound.stop(); }
+      function cleanup() { clearInterval(tick); clearTimeout(digitTimer); document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKeyUp); window.removeEventListener('blur', releaseAll); dials.forEach(d => { if (d.down) clearTimeout(d.down.timer); }); Sound.stop(); }
       function finish() {
         cleanup();
         items.forEach(it => { if (!it.handled) { it.handled = true; aud.miss++; } });
@@ -177,7 +188,7 @@
           notes: `<h4>So kommt die Note zustande</h4>Instrumente <b>${Math.round(iScore)}</b> (70 %): Fahrt ${Math.round(pcts[0])} %, Kurs ${Math.round(pcts[1])} %, Höhe ${Math.round(pcts[2])} % der Zeit im Grünen. Voll gibt es ab 85 %, unter 30 % null Punkte.<br>Audio <b>${Math.round(aScore)}</b> (30 %): ${aud.hits} richtig, ${aud.miss} verpasst, ${aud.fa} falsch gedrückt.`
         });
       }
-      root._mt = { dials: () => dials, press, nudge, answer, aud, vis, items: () => items, begin, rule: () => rule, STEP, DOUBLE_MS, state: () => ({ scored }) };
+      root._mt = { dials: () => dials, down, up, answer, aud, vis, items: () => items, begin, rule: () => rule, STEP, HOLD_MS, HOLD_SPEED, state: () => ({ scored }) };
       if (!cfg.manual) begin();
       return cleanup;
     }
