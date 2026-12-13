@@ -51,4 +51,5 @@ Ergebnisse und die Liste gesehener Aufgaben liegen im `localStorage` des Browser
 - `js/tracker.js` – gemeinsamer Baustein für Tracking und Multitasking
 - `js/modules/*.js` – ein Modul pro Datei
 - `js/data/*.js` – Fragenlisten für Physik und Englisch
+- `img/` – Fotos (Cockpit: StockSnap, Flughafen: Pixabay, jeweils freie Lizenz)
 - `fonts/` – Inter (SIL Open Font License)

@@ -64,11 +64,11 @@ main { flex: 1; outline: none; }
 .hero-copy > * { animation: rise .8s var(--ease) both; }
 .hero-copy h1 { animation-delay: .05s; } .hero-copy .hero-lead { animation-delay: .15s; } .hero-copy .hero-cta { animation-delay: .25s; }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-.hero-plane { overflow: visible; }
-.plane-bob { animation: fly-in 1.6s var(--ease) both, bob 9s ease-in-out 1.6s infinite; }
-@keyframes fly-in { from { transform: translateX(-60px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-.plane-svg { display: block; width: 100%; height: auto; }
+.hero-photo { margin: 0; position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); aspect-ratio: 4 / 3; background: var(--panel); animation: photoin 1.3s var(--ease) both .1s; }
+.hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; animation: settle 2.4s var(--ease) both .1s; }
+.hero-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16,20,24,0) 55%, rgba(16,20,24,.4)); pointer-events: none; }
+@keyframes photoin { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes settle { from { transform: scale(1.06); } to { transform: scale(1); } }
 
 .section { padding-top: 56px; padding-bottom: 56px; }
 .eyebrow { font-size: .85rem; font-weight: 500; color: var(--muted); margin: 0 0 6px; }
@@ -247,3 +247,7 @@ main { flex: 1; outline: none; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   [data-reveal] { opacity: 1; transform: none; }
 }
+
+/* Foto-Kopf (Test-Seite) */
+.page-head.photo { padding: 60px 0 44px; margin-bottom: 4px; background: linear-gradient(90deg, rgba(16,20,24,.94) 0%, rgba(16,20,24,.78) 50%, rgba(16,20,24,.45) 100%), var(--img) center 64% / cover; border-bottom: 1px solid var(--line); }
+@media (max-width: 860px) { .page-head.photo { padding: 40px 0 30px; background: linear-gradient(90deg, rgba(16,20,24,.94), rgba(16,20,24,.7)), var(--img) center / cover; } }

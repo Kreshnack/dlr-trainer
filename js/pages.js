@@ -3,32 +3,6 @@
 
 const App = { root: null, cleanup: null };
 
-/* ---------- Flugzeug (Seitenansicht, nach rechts fliegend) ---------- */
-function planeSvg() {
-  const windows = [];
-  for (let x = 150; x <= 510; x += 24) windows.push(`<rect x="${x}" y="112" width="9" height="12" rx="4.5"/>`);
-  return `<svg class="plane-svg" viewBox="0 0 690 250" aria-hidden="true">
-    <defs>
-      <linearGradient id="gBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e6edf4"/><stop offset="1" stop-color="#a9bacd"/></linearGradient>
-      <linearGradient id="gWing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dfe7ef"/><stop offset="1" stop-color="#9fb1c5"/></linearGradient>
-    </defs>
-    <path d="M352 120 L292 64 L324 62 L424 116Z" fill="#8497ad"/>
-    <path d="M124 112 L84 82 L108 80 L164 108Z" fill="#8497ad"/>
-    <path d="M44 114 L28 22 L80 22 L172 108Z" fill="url(#gBody)"/>
-    <path d="M28 22 L80 22 L87 36 L35 36Z" fill="#f2a900"/>
-    <path d="M12 124 C14 106 56 98 118 98 L486 98 C566 98 630 114 662 132 C630 152 566 164 486 164 L132 164 C62 164 12 150 12 124Z" fill="url(#gBody)"/>
-    <path d="M26 138 C200 140 460 140 646 142 L647 148 C460 147 200 147 28 145Z" fill="#f2a900"/>
-    <g fill="#243b57">${windows.join('')}</g>
-    <path d="M588 112 L630 121 L622 130 L580 128Z" fill="#243b57"/>
-    <path d="M140 152 L62 192 L104 194 L196 158Z" fill="url(#gWing)"/>
-    <path d="M398 154 L252 218 L300 224 L462 160Z" fill="url(#gWing)"/>
-    <path d="M252 218 L246 196 L262 212Z" fill="#9fb1c5"/>
-    <path d="M374 168 L406 168 L404 180 L376 180Z" fill="#8497ad"/>
-    <ellipse cx="392" cy="190" rx="40" ry="14" fill="#e3eaf2" stroke="#9fb1c5" stroke-width="1.5"/>
-    <ellipse cx="354" cy="190" rx="6" ry="11" fill="#33485f"/>
-  </svg>`;
-}
-
 /* ---------- Gemeinsame Bausteine ---------- */
 function moduleCard(m) {
   const best = Store.best(m.id);
@@ -63,7 +37,9 @@ function pageHome() {
           <a class="btn btn-outline btn-lg" href="#/ergebnisse">Ergebnisse</a>
         </div>
       </div>
-      <div class="hero-plane"><div class="plane-bob">${planeSvg()}</div></div>
+      <figure class="hero-photo">
+        <img src="img/cockpit-1400.jpg" srcset="img/cockpit-800.jpg 800w, img/cockpit-1400.jpg 1400w" sizes="(max-width: 860px) 100vw, 560px" width="1400" height="933" alt="Blick aus dem Cockpit auf die Startbahn, zwei Piloten mit Kopfhörern am Steuer" fetchpriority="high">
+      </figure>
     </section>
 
     <section class="section wrap">
@@ -106,7 +82,7 @@ function pageTest() {
   const total = order.reduce((s, m) => s + m.testMinutes, 0);
   const lastTest = Store.all().filter(r => r.mod === '__test').pop();
   App.root.innerHTML = `
-    <div class="page-head"><div class="wrap">
+    <div class="page-head photo" style="--img:url(../img/airport-1400.jpg)"><div class="wrap">
       <p class="eyebrow">Test</p>
       <h1 class="h1">Was möchtest du tun?</h1>
       <p class="page-lead">Mach den kompletten Test mit allen Modulen oder übe ein einzelnes Modul.</p>
