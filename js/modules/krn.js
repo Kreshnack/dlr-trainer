@@ -1,20 +1,20 @@
 /* Modul: Kopfrechnen (KRN) – Aufgaben werden vorgelesen, das Ergebnis wird eingetippt. */
 (() => {
   const { rnd, pick } = U;
-  const N = 15, LIMIT = 25;                      // Aufgaben, Sekunden pro Aufgabe (nach dem Vorlesen)
+  const N = 15, LIMIT = 30;                      // Aufgaben, Sekunden pro Aufgabe (nach dem Vorlesen)
   const OPS = { '+': 'plus', '−': 'minus', '×': 'mal', '÷': 'geteilt durch' };
 
   function makeTask() {
     for (;;) {
-      let cur = rnd(12, 70); const steps = [{ op: null, n: cur }]; const steps_n = rnd(3, 4);
+      let cur = rnd(12, 60); const steps = [{ op: null, n: cur }]; const steps_n = rnd(2, 3);
       let ok = true;
       for (let i = 0; i < steps_n && ok; i++) {
         const ops = ['+', '−', '×', '÷'].filter(o => !(o === '×' && cur > 120));
         const op = pick(ops); let n;
-        if (op === '+') n = rnd(11, 60);
-        else if (op === '−') { if (cur < 14) { ok = false; break; } n = rnd(7, Math.min(60, cur - 2)); }
-        else if (op === '×') n = rnd(2, 9);
-        else { const d = [2, 3, 4, 5, 6, 7, 8, 9, 12].filter(x => cur % x === 0 && cur / x >= 4); if (!d.length) { ok = false; break; } n = pick(d); }
+        if (op === '+') n = rnd(11, 45);
+        else if (op === '−') { if (cur < 14) { ok = false; break; } n = rnd(7, Math.min(40, cur - 2)); }
+        else if (op === '×') n = rnd(2, 7);
+        else { const d = [2, 3, 4, 5, 6, 7, 8, 9].filter(x => cur % x === 0 && cur / x >= 4); if (!d.length) { ok = false; break; } n = pick(d); }
         cur = op === '+' ? cur + n : op === '−' ? cur - n : op === '×' ? cur * n : cur / n;
         steps.push({ op, n });
       }
