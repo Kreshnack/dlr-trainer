@@ -64,7 +64,7 @@ function pageHome() {
   const FAQ = [
     ['Sind das die echten Aufgaben des DLR?', 'Nein. Die echten Testaufgaben sind nicht öffentlich. Hier übst du die bekannten Aufgabentypen mit eigenen, selbst erstellten Aufgaben. Das ersetzt keine offizielle Vorbereitung.'],
     ['Muss ich mich anmelden?', 'Nein. Es gibt kein Konto. Deine Ergebnisse werden nur im Browser auf deinem Gerät gespeichert und nirgends hochgeladen.'],
-    ['Wie wird bewertet?', 'Jedes Modul bekommt Punkte von 0 bis 100 und daraus eine Note von A bis F. Im kompletten Test wird aus allen Modulen eine Gesamtnote gebildet.'],
+    ['Wie streng wird bewertet?', 'Bewusst streng. Jedes Modul bekommt Punkte von 0 bis 100 und daraus eine Note von A bis F. Falsche Antworten kosten Punkte, und die Aufgaben sind so schwer wie im Test. Eine Gesamtnote im kompletten Test zählt auch deine schwächsten Module stärker. Bei einigen Fluggesellschaften reicht in den Kernbereichen nur A oder B.'],
     ['Wiederholen sich die Aufgaben?', 'Zufällig erzeugte Aufgaben werden mit einer Liste der schon gesehenen abgeglichen. Fragen in Physik und Englisch kommen erst wieder, wenn alle einmal dran waren.'],
     ['Funktioniert das am Handy?', 'Ja. Rechnen, Quiz und Würfelnetze laufen gut am Handy. Tracking und Multitasking gehen am besten mit einer Maus. Für den Ton im Multitasking sind Kopfhörer sinnvoll.'],
     ['Wie lange dauert der komplette Test?', `Etwa ${totalMin} Minuten mit Erklärungen und einer kurzen Pause in der Mitte. Du kannst jederzeit abbrechen.`]
@@ -116,7 +116,7 @@ function pageHome() {
 
     <section class="section wrap">
       <div class="sec-head" data-reveal><h2 class="h2">Bewertung von A bis F</h2></div>
-      <div class="scale">${[['A', '90–100', 'Sehr gut', 'Sehr sicher, auch unter Zeitdruck.'], ['B', '78–89', 'Gut', 'Solide Leistung mit kleinen Lücken.'], ['C', '65–77', 'Befriedigend', 'Mittelfeld. Gezieltes Training lohnt sich.'], ['D', '50–64', 'Ausreichend', 'Knapp. Deutlicher Übungsbedarf.'], ['E', '35–49', 'Mangelhaft', 'Grundlagen noch nicht sicher.'], ['F', '0–34', 'Ungenügend', 'Hier fehlt noch viel Übung.']].map(g => `
+      <div class="scale">${[['A', '92–100', 'Sehr gut', 'Sehr sicher und schnell. Das braucht es für die Auswahl.'], ['B', '82–91', 'Gut', 'Solide, noch mit kleinen Lücken. Reicht oft knapp.'], ['C', '70–81', 'Befriedigend', 'Mittelfeld. Für die Auswahl meist zu wenig.'], ['D', '55–69', 'Ausreichend', 'Deutlicher Übungsbedarf.'], ['E', '40–54', 'Mangelhaft', 'Grundlagen noch nicht sicher.'], ['F', '0–39', 'Ungenügend', 'Hier fehlt noch viel Übung.']].map(g => `
         <div class="scale-item" data-reveal style="--c:${Grade.color(g[0])}"><b>${g[0]}</b><i>${g[1]} Punkte</i><strong>${g[2]}</strong><span>${g[3]}</span></div>`).join('')}</div>
     </section>
 
@@ -355,8 +355,17 @@ function pageComplete() {
   }
 
   function report() {
-    const avg = results.reduce((s, r) => s + r.score, 0) / results.length;
+    const mean = (a) => a.reduce((s, x) => s + x, 0) / Math.max(1, a.length);
+    const avg0 = mean(results.map(r => r.score));
+    const low4 = mean(results.map(r => r.score).sort((a, b) => a - b).slice(0, 4));
+    const avg = 0.65 * avg0 + 0.35 * low4;           // streng: die schwächsten Module zählen stärker
     const grade = Grade.of(avg);
+    // Orientierung an den Mindestanforderungen von Flugschulen (zum Beispiel EFA): in den Kernbereichen A oder B
+    const SECT = [
+      { name: 'Denkfähigkeit', info: 'Rechnen, Logik, Gedächtnis, Konzentration, Raumvorstellung, Instrumente, Technik', ids: ['rechnen', 'logik', 'merken', 'nback', 'gerade', 'bourdon', 'wuerfel', 'rotation', 'instrumente', 'physik'] },
+      { name: 'Praxis im Cockpit', info: 'Englisch, Tracking, Multitasking', ids: ['englisch', 'tracking', 'multitask'] }
+    ].map(sec => { const sc = mean(results.filter(r => sec.ids.includes(r.mod)).map(r => r.score)); return Object.assign(sec, { score: sc, grade: Grade.of(sc), ok: ['A', 'B'].includes(Grade.of(sc)) }); });
+    const passed = SECT.every(s => s.ok);
     Store.add({ t: Date.now(), mod: '__test', mode: 'komplett', score: Math.round(avg * 10) / 10, grade, parts: results.map(r => ({ mod: r.mod, score: Math.round(r.score), grade: r.grade })) });
     const sorted = results.slice().sort((a, b) => b.score - a.score);
     const strong = sorted.slice(0, 2), weak = sorted.slice(-2).reverse();
@@ -367,11 +376,17 @@ function pageComplete() {
           <div class="result-top">
             <div class="result-ring">${UI.ring(avg, grade, 190)}</div>
             <div class="result-text">
-              <p class="eyebrow dark">Gesamtauswertung</p>
+              <p class="eyebrow dark">Gesamtauswertung · streng bewertet</p>
               <h1 class="h1">Gesamtnote ${grade} <span class="muted">· ${Grade.label(grade)}</span></h1>
               <p class="big-score"><b data-count="${Math.round(avg)}">0</b> von 100 Punkten</p>
-              <p class="cmp">Stärkste Module: ${strong.map(s => `<b>${s.title}</b>`).join(', ')}.<br>Hier lohnt sich mehr Übung: ${weak.map(s => `<b>${s.title}</b>`).join(', ')}.</p>
+              <p class="cmp">Durchschnitt aller Module: ${Math.round(avg0)} Punkte. Deine vier schwächsten Module zählen für die Gesamtnote stärker.<br>Stärkste Module: ${strong.map(s => `<b>${s.title}</b>`).join(', ')}.<br>Hier lohnt sich mehr Übung: ${weak.map(s => `<b>${s.title}</b>`).join(', ')}.</p>
             </div>
+          </div>
+          <div class="verdict ${passed ? 'ok' : 'no'}">
+            <b>${passed ? 'Kriterium erreicht' : 'Kriterium noch nicht erreicht'}</b>
+            <p>Flugschulen wie die European Flight Academy verlangen in den Kernbereichen mindestens A oder B. ${passed ? 'Das hast du in diesem Test geschafft.' : 'Das hast du in diesem Test noch nicht in beiden Bereichen erreicht.'}</p>
+            <div class="vsec">${SECT.map(s => `<div><span>${s.name}</span><em class="badge" style="--c:${Grade.color(s.grade)}">${s.grade}</em><small>${Math.round(s.score)} Punkte</small></div>`).join('')}</div>
+            <p class="vnote">Nur eine Orientierung: Persönlichkeit und Teamfähigkeit werden hier nicht geprüft, und die echte Bewertung des DLR ist nicht öffentlich.</p>
           </div>
           <div class="table-wrap"><table class="rtable"><thead><tr><th>Modul</th><th>Punkte</th><th>Note</th><th class="barcol"></th></tr></thead><tbody>
             ${results.map(r => `<tr><td>${icon(r.mod, 18)} ${r.title}</td><td>${Math.round(r.score)}</td><td><em class="badge" style="--c:${Grade.color(r.grade)}">${r.grade}</em></td>

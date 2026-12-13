@@ -19,11 +19,11 @@
       `Du hast ${LIVES} Leben. Ein Fehler kostet eins. Dann ist die Runde vorbei.`
     ],
     tip: 'Bilde Gruppen (zum Beispiel 3-8-1 und 4-9) und sprich sie leise mit. Das entlastet das Gedächtnis.',
-    test: { mode: 'mix', tempo: 700 },
+    test: { mode: 'mix', tempo: 600 },
 
     run(root, cfg, done) {
       const mode = cfg.mode || 'vor', tempo = cfg.tempo || 800;
-      const g = { len: START, lives: LIVES, rounds: 0, correct: 0, wrong: 0, span: 0 };
+      const g = { len: mode === 'mix' ? 4 : START, lives: LIVES, rounds: 0, correct: 0, wrong: 0, span: 0 };
       let timers = [];
       const later = (fn, ms) => timers.push(setTimeout(fn, ms));
       const clear = () => { timers.forEach(clearTimeout); timers = []; };
@@ -76,12 +76,12 @@
 
       function finish() {
         clear();
-        const target = mode === 'rueck' ? 7 : mode === 'mix' ? 8 : 9;
-        const score = g.span ? (g.span - 2) / (target - 2) * 100 : 0;
+        const target = mode === 'rueck' ? 9 : mode === 'mix' ? 10 : 11;   // streng: nur sehr lange Folgen ergeben A
+        const score = g.span ? Math.max(0, (g.span - 3) / (target - 3) * 100) : 0;
         done({
           score,
           stats: [{ label: 'Gemerkte Zahlen', value: g.span || '–' }, { label: 'Runden', value: g.rounds }, { label: 'Richtig', value: g.correct }, { label: 'Falsch', value: g.wrong }],
-          notes: `<h4>Auswertung</h4>Die Note richtet sich nach der längsten Folge, die du fehlerfrei wiedergegeben hast. Für die Note A brauchst du etwa ${Math.ceil(2 + (target - 2) * .9)} Zahlen.`
+          notes: `<h4>Auswertung</h4>Die Note richtet sich nach der längsten Folge, die du fehlerfrei wiedergegeben hast. Für die Note A brauchst du etwa ${Math.ceil(3 + (target - 3) * .92)} Zahlen.`
         });
       }
       round();

@@ -3,19 +3,19 @@
   const { rnd, pick } = U;
   const norm360 = (v) => ((v % 360) + 360) % 360;
   const DIALS = [
-    { n: 'Fahrt', k: 'q', tol: 20, off: [40, 62], make: () => 10 * rnd(10, 28),
+    { n: 'Fahrt', k: 'q', tol: 20, off: [28, 40], make: () => 10 * rnd(10, 28),
       svg: (d) => Instr.asi(U.clamp(d.tgt + d.cur, 15, 345), { lo: d.tgt - d.tol, hi: d.tgt + d.tol }) },
-    { n: 'Kurs', k: 'w', tol: 10, off: [20, 40], make: () => 5 * rnd(0, 71),
+    { n: 'Kurs', k: 'w', tol: 10, off: [14, 24], make: () => 5 * rnd(0, 71),
       svg: (d) => Instr.heading(norm360(d.tgt + d.cur), { bug: d.tgt, tol: d.tol }) },
-    { n: 'Schub', k: 'e', tol: 8, off: [16, 26], make: () => rnd(50, 82),
+    { n: 'Schub', k: 'e', tol: 8, off: [11, 17], make: () => rnd(50, 82),
       svg: (d) => Instr.thrust(U.clamp(d.tgt + d.cur, 2, 98), { lo: d.tgt - d.tol, hi: d.tgt + d.tol }) }
   ];
   const LV = {
     leicht: { digitMs: 2800, alarmEvery: [9, 14] },
     mittel: { digitMs: 2300, alarmEvery: [6, 10] },
-    schwer: { digitMs: 1900, alarmEvery: [4, 7] }
+    schwer: { digitMs: 1700, alarmEvery: [3.5, 6] }
   };
-  const ALARM_TIMEOUT = 5000;
+  const ALARM_TIMEOUT = 4000;
 
   Modules.register({
     id: 'multitask', group: 'psychomotorik', title: 'Multitasking', testMinutes: 3,
@@ -162,8 +162,8 @@
         vis.miss += alarm.filter(Boolean).length;
         const pct = tr.percent();
         const tScore = Tracker.toScore(pct, level);
-        const vScore = vis.alarms ? U.clamp((vis.hits - vis.fa * 0.3) / vis.alarms, 0, 1) * 100 : 100;
-        const aScore = aud.targets ? U.clamp((aud.hits - aud.fa * 0.5) / aud.targets, 0, 1) * 100 : 100;
+        const vScore = vis.alarms ? U.clamp((vis.hits - vis.fa * 1) / vis.alarms, 0, 1) * 100 : 100;
+        const aScore = aud.targets ? U.clamp((aud.hits - aud.fa * 1) / aud.targets, 0, 1) * 100 : 100;
         const score = (tScore * 0.4 + vScore * 0.3 + aScore * 0.3) * (level === 'leicht' ? 0.75 : 1);
         done({
           score,

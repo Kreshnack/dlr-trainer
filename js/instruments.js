@@ -76,37 +76,5 @@ const Instr = (() => {
     return wrap(s + hub, 'Schubanzeige');
   }
 
-  /* Künstlicher Horizont. pitch > 0 = Nase oben (Horizont rutscht nach unten), bank > 0 = Rechtsneigung (Horizont dreht nach links) */
-  function attitude(pitch, bank) {
-    const k = 2.2;
-    let ladder = '';
-    for (const p of [-30, -20, -10, 10, 20, 30]) {
-      const y = 110 - p * k, w = Math.abs(p) % 20 === 0 ? 34 : 20;
-      ladder += `<line x1="${110 - w}" y1="${f(y)}" x2="${110 + w}" y2="${f(y)}" stroke="#fff" stroke-width="2"/>`;
-      if (Math.abs(p) % 20 === 0) ladder += text([110 - w - 12, y], String(Math.abs(p)), 11) + text([110 + w + 12, y], String(Math.abs(p)), 11);
-    }
-    let scale = '';
-    for (const b of [-60, -45, -30, -20, -10, 10, 20, 30, 45, 60]) scale += line(pt(b, 86), pt(b, Math.abs(b) % 30 === 0 || Math.abs(b) === 45 ? 98 : 94), 2.4);
-    scale += '<path d="M110 100 L104 114 L116 114 Z" fill="none"/>' + line(pt(0, 80), pt(0, 98), 3);
-    const defs = '<defs><clipPath id="aiClip"><circle cx="110" cy="110" r="102"/></clipPath></defs>';
-    const disc = `<g clip-path="url(#aiClip)"><g transform="rotate(${f(-bank)} 110 110)">
-        <g transform="translate(0 ${f(pitch * k)})"><rect x="-200" y="-300" width="620" height="410" fill="#2f86dc"/><rect x="-200" y="110" width="620" height="400" fill="#8c5b2d"/><line x1="-200" y1="110" x2="420" y2="110" stroke="#fff" stroke-width="2.5"/>${ladder}</g>
-        ${scale}</g></g>`;
-    const fixed = '<path d="M38 110 H88 V120" fill="none" stroke="#f2a900" stroke-width="6" stroke-linejoin="round"/><path d="M182 110 H132 V120" fill="none" stroke="#f2a900" stroke-width="6" stroke-linejoin="round"/><circle cx="110" cy="110" r="5" fill="#f2a900"/><path d="M110 16 L102 4 L118 4 Z" fill="#f2a900" transform="translate(0 10)" stroke="#0b141f" stroke-width="1"/>';
-    return wrap(disc + fixed, 'Künstlicher Horizont', defs);
-  }
-
-  /* Flugzeug von hinten mit Querlage (bank > 0 = rechter Flügel unten) */
-  function planeBack(bank) {
-    return `<svg viewBox="0 0 150 110" class="rear" role="img" aria-label="Flugzeug von hinten">
-      <line x1="4" y1="55" x2="146" y2="55" stroke="#8c5b2d" stroke-width="2" stroke-dasharray="5 4"/>
-      <g transform="rotate(${f(bank)} 75 55)" fill="#dfe8f2" stroke="#0b141f" stroke-width="1.5" stroke-linejoin="round">
-        <path d="M12 52 L72 48 L78 48 L138 52 L138 58 L78 58 L72 58 L12 58 Z"/>
-        <ellipse cx="75" cy="55" rx="8" ry="9"/>
-        <path d="M72 46 L72 22 L78 22 L78 46 Z" fill="#f2a900"/>
-        <path d="M58 30 L72 28 L72 33 L58 35 Z M78 28 L92 30 L92 35 L78 33 Z"/>
-      </g></svg>`;
-  }
-
-  return { altimeter, asi, heading, vsi, thrust, attitude, planeBack };
+  return { altimeter, asi, heading, vsi, thrust };
 })();

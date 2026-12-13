@@ -1,8 +1,8 @@
 'use strict';
 /* Gemeinsamer Baustein für Tracking und Multitasking: ein Ziel bewegt sich, der Mauszeiger (oder Finger) soll darauf bleiben. */
 const Tracker = {
-  SPEED: { leicht: 0.55, mittel: 0.8, schwer: 1.1 },
-  RADIUS: { leicht: 34, mittel: 28, schwer: 22 },
+  SPEED: { leicht: 0.55, mittel: 0.8, schwer: 1.25 },
+  RADIUS: { leicht: 34, mittel: 28, schwer: 20 },
 
   create(canvas, opts) {
     const W = opts.w || 640, H = opts.h || 400;
@@ -17,9 +17,10 @@ const Tracker = {
     const ph = [0, 0, 0, 0].map(() => Math.random() * Math.PI * 2);
     const fr = [0.62, 0.97, 0.43, 0.78].map(f => f * speed * (0.9 + Math.random() * 0.25));
     const ax = W * 0.30, bx = W * 0.13, ay = H * 0.30, by = H * 0.11;
+    const jit = level === 'schwer' ? 0.028 : 0, jf = 2.4 * speed;   // kleine, schnelle Zusatzbewegung
     const target = (t) => ({
-      x: W / 2 + ax * Math.sin(fr[0] * t + ph[0]) + bx * Math.sin(fr[1] * t + ph[1]),
-      y: H / 2 + ay * Math.sin(fr[2] * t + ph[2]) + by * Math.sin(fr[3] * t + ph[3])
+      x: W / 2 + ax * Math.sin(fr[0] * t + ph[0]) + bx * Math.sin(fr[1] * t + ph[1]) + W * jit * Math.sin(jf * t + ph[2]),
+      y: H / 2 + ay * Math.sin(fr[2] * t + ph[2]) + by * Math.sin(fr[3] * t + ph[3]) + H * jit * Math.sin(jf * 1.3 * t + ph[0])
     });
 
     const s = { t: 0, started: false, ptr: { x: W / 2, y: H / 2 }, on: 0, total: 0, dist: 0, streak: 0, best: 0, inside: false, cur: target(0) };
@@ -90,7 +91,7 @@ const Tracker = {
 
   /* Prozentwert → Punkte (0–100). Je schneller die Stufe, desto niedriger darf der Anteil sein. */
   toScore(pct, level) {
-    const hi = { leicht: 90, mittel: 80, schwer: 70 }[level] || 80, lo = 25;
+    const hi = { leicht: 92, mittel: 86, schwer: 80 }[level] || 85, lo = 35;   // streng: ohne sehr gute Kontrolle keine hohe Note
     const raw = (pct - lo) / (hi - lo) * 100;
     return Math.max(0, Math.min(level === 'leicht' ? 75 : 100, raw));
   }

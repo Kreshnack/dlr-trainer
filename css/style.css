@@ -315,3 +315,13 @@ main { flex: 1; outline: none; }
 .foot-note { max-width: none !important; }
 
 .t-inst { height: 100%; display: grid; place-items: center; padding: 6px 0; } .t-inst .inst { width: auto; height: 88%; max-width: none; }
+
+/* Kriterium (EFA-Orientierung) */
+.verdict { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--bad); border-radius: 12px; padding: 20px 24px; margin: 0 0 16px; box-shadow: var(--shadow); }
+.verdict.ok { border-left-color: var(--ok); }
+.verdict b { font: 700 1.25rem var(--head); color: var(--brand); }
+.verdict p { margin: 6px 0 0; color: var(--soft); }
+.verdict .vnote { font-size: .9rem; color: var(--muted); }
+.vsec { display: flex; gap: 18px; flex-wrap: wrap; margin: 14px 0 6px; }
+.vsec > div { display: flex; align-items: center; gap: 10px; background: var(--bg); border-radius: 10px; padding: 8px 14px; }
+.vsec span { font-weight: 600; } .vsec small { color: var(--muted); }

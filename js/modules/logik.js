@@ -15,6 +15,11 @@
     fib() { const x = [rnd(1, 6), rnd(2, 9)]; for (let i = 2; i < 7; i++) x.push(x[i - 1] + x[i - 2]); return x; },
     double() { const c = pick([-2, -1, 1, 2, 3]), x = [rnd(2, 6)]; for (let i = 1; i < 6; i++) x.push(2 * x[i - 1] + c); return x; },
     alternop() { const a = rnd(2, 9), s = rnd(2, 6); const x = [s]; for (let i = 1; i < 7; i++) x.push(i % 2 ? x[i - 1] + a : x[i - 1] * 2); return x; },
+    primes() { const P = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61]; const s0 = rnd(0, 9); return P.slice(s0, s0 + 7); },
+    third() { const x = [rnd(1, 9)]; let d = rnd(1, 3), e = rnd(1, 2); for (let i = 1; i < 7; i++) { x.push(x[i - 1] + d); d += e; e += 1; } return x; },
+    fibplus() { const c = pick([-2, -1, 1, 2, 3]), x = [rnd(1, 5), rnd(2, 7)]; for (let i = 2; i < 7; i++) x.push(x[i - 1] + x[i - 2] + c); return x; },
+    interleave() { const s0 = rnd(1, 4), t0 = rnd(1, 3); return build(8, i => (i % 2 === 0 ? Math.pow(s0 + i / 2, 2) : Math.pow(t0 + (i - 1) / 2, 3))); },
+    mulalt() { let x; do { const a = rnd(2, 7), c = rnd(1, 5); x = [a]; for (let i = 1; i < 7; i++) x.push(i % 2 ? x[i - 1] * 2 : x[i - 1] - c); } while (x.some(v => v <= 0)); return x; },
     cubes() { const s = rnd(1, 3); return build(6, i => Math.pow(s + i, 3)); },
     twostep() { const a = rnd(2, 9), b = rnd(2, 9), s = rnd(1, 30); const x = [s]; for (let i = 1; i < 8; i++) x.push(x[i - 1] + (i % 2 ? a : a + b)); return x; }
   };
@@ -23,8 +28,8 @@
     mittel: [T.arith, T.geom, T.alt2, T.diffinc, T.sqplus, T.fib, T.double],
     schwer: [T.alt2, T.diffinc, T.fib, T.double, T.alternop, T.cubes, T.twostep, T.sqplus]
   };
-  LEVELS.test = [...new Set([...LEVELS.mittel, ...LEVELS.schwer])];   // alle Reihentypen gemischt wie im Test
-  const PACE = { leicht: 12, mittel: 20, schwer: 28, test: 22 };
+  LEVELS.test = [T.alt2, T.diffinc, T.fib, T.fibplus, T.double, T.alternop, T.cubes, T.twostep, T.sqplus, T.primes, T.third, T.interleave, T.mulalt];   // nur schwere Typen, gemischt
+  const PACE = { leicht: 12, mittel: 20, schwer: 28, test: 26 };
   const CAP = { leicht: 75, mittel: 100, schwer: 100, test: 100 };
 
   function makeTask(level) {
@@ -94,7 +99,7 @@
           const total = st.correct + st.wrong;
           const avg = st.times.length ? st.times.reduce((a, b) => a + b, 0) / st.times.length : 0;
           const target = duration / PACE[level];
-          const score = Math.min(CAP[level], Math.max(0, st.correct - st.wrong * 0.35) / target * 100);
+          const score = Math.min(CAP[level], Math.max(0, st.correct - st.wrong * (level === 'test' ? 1 : 0.35)) / target * 100);
           done({
             score,
             stats: [{ label: 'Richtig', value: st.correct }, { label: 'Falsch', value: st.wrong }, { label: 'Genauigkeit', value: (total ? Math.round(st.correct / total * 100) : 0) + ' %' }, { label: 'Ø pro Reihe', value: U.fmtNum(avg) + ' s' }]

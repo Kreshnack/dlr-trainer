@@ -8,7 +8,7 @@ Alle Aufgaben sind **selbst erstellt** und im Stil der bekannten Testbereiche ge
 
 1. Auf der Startseite **Test starten** wählen.
 2. Entweder den **kompletten Test** (alle Module nacheinander, ohne Zwischenergebnisse, am Ende Gesamtnote) oder ein **einzelnes Modul** üben.
-3. Jedes Modul wird mit einer Note von **A bis F** bewertet (A ab 90, B ab 78, C ab 65, D ab 50, E ab 35, sonst F).
+3. Jedes Modul wird **streng** mit einer Note von **A bis F** bewertet (A ab 92, B ab 82, C ab 70, D ab 55, E ab 40, sonst F). Falsche Antworten kosten Punkte. Im kompletten Test zählen die schwächsten Module für die Gesamtnote stärker, und die Auswertung prüft das Kriterium „A oder B in den Kernbereichen“ (Orientierung an Flugschulen wie EFA).
 
 ## Module
 
@@ -18,7 +18,7 @@ Alle Aufgaben sind **selbst erstellt** und im Stil der bekannten Testbereiche ge
 | Gedächtnis | Merkfähigkeit (Zahlenfolgen vor-/rückwärts) · N-Back |
 | Konzentration | Gerade/Ungerade · Bourdon |
 | Raumvorstellung | Würfelnetze · Figuren drehen |
-| Instrumente | Instrumente lesen (Höhenmesser, Fahrtmesser, Kurskreisel, Steigrate, Rechnen mit Werten) · Fluglage (künstlicher Horizont) |
+| Instrumente | Instrumente lesen (Höhenmesser, Fahrtmesser, Kurskreisel, Steigrate, Rechnen mit Werten) |
 | Psychomotorik | Tracking · Multitasking (Tracking + Instrumente + Audio) |
 | Wissen & Sprache | Physik & Technik (111 Fragen) · Englisch (110 Fragen) |
 

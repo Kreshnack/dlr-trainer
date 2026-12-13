@@ -67,8 +67,8 @@
         $('#bar').classList.toggle('low', left < 15000);
         if (left <= 0) {
           cleanup(); score(true);
-          const expected = Math.max(4, Math.floor(duration / 35 * 11));
-          const net = st.hits - st.fa - 0.5 * st.miss;
+          const expected = Math.max(4, Math.floor(duration / 26 * 11));
+          const net = st.hits - 1.5 * st.fa - 0.8 * st.miss;
           done({ score: Math.max(0, net / expected * 100), stats: [{ label: 'Richtig markiert', value: st.hits }, { label: 'Falsch markiert', value: st.fa }, { label: 'Übersehen', value: st.miss }, { label: 'Seiten', value: st.pages }] });
         }
       }, 100);

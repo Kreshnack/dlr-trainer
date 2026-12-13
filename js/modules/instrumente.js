@@ -37,7 +37,7 @@
     },
     prog() {
       let alt, v, mins, target;
-      do { alt = 100 * rnd(10, 50); v = 100 * pick([-1, 1]) * rnd(3, 15); mins = pick([1, 2, 3, 4, 5]); target = alt + v * mins; } while (target < 500 || target > 9800);
+      do { alt = 100 * rnd(10, 50); v = 100 * pick([-1, 1]) * rnd(3, 15); mins = pick([2, 3, 4, 5, 6, 7]); target = alt + v * mins; } while (target < 500 || target > 9800);
       return { key: `prog:${alt}:${v}:${mins}`, svg: `<div class="instrow">${Instr.altimeter(alt)}${Instr.vsi(v)}</div>`,
         hint: 'Lies beide Instrumente ab und rechne.', q: `Das Flugzeug behält die Steig- bzw. Sinkrate bei. Welche Höhe hat es in ${mins} ${mins === 1 ? 'Minute' : 'Minuten'}?`,
         opts: optionsOf(target, [alt - v * mins, alt + v * (mins + 1), alt + v * Math.max(1, mins - 1), target + 1000, target - 1000, target + 100, target - 100, alt + v], ftF, x => x >= 0 && x <= 9980 && x % 100 === 0) };
@@ -49,7 +49,7 @@
         opts: optionsOf(d, cands, v => v + ' nm', x => Number.isInteger(x) && x > 0) };
     }
   };
-  const ORDER = ['alt', 'asi', 'hdg', 'vsi', 'prog', 'dist', 'alt', 'hdg', 'vsi', 'asi'];
+  const ORDER = ['alt', 'asi', 'hdg', 'vsi', 'prog', 'dist', 'prog', 'dist', 'alt', 'hdg'];
 
   const makeTask = () => TYPES[pick(ORDER)]();
 
@@ -108,7 +108,7 @@
         if (left <= 0) {
           cleanup();
           const total = st.correct + st.wrong, avg = st.times.length ? st.times.reduce((a, b) => a + b, 0) / st.times.length : 0;
-          const score = Math.max(0, st.correct - st.wrong * 0.33) / (duration / 16) * 100;
+          const score = Math.max(0, st.correct - st.wrong * 1) / (duration / 12) * 100;
           done({ score, stats: [{ label: 'Richtig', value: st.correct }, { label: 'Falsch', value: st.wrong }, { label: 'Genauigkeit', value: (total ? Math.round(st.correct / total * 100) : 0) + ' %' }, { label: 'Ø pro Aufgabe', value: U.fmtNum(avg) + ' s' }] });
         }
       }, 100);

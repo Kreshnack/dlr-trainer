@@ -1,10 +1,10 @@
 /* Modul: Konzentration (Gerade/Ungerade) – Daueraufmerksamkeit bei monotonen Reizen. */
 (() => {
   const { rnd } = U;
-  const PACE = { langsam: 1800, normal: 1400, schnell: 1100 };
+  const PACE = { langsam: 1800, normal: 1400, schnell: 900 };
 
   function makePair() {
-    const target = Math.random() < 0.28;
+    const target = Math.random() < 0.3;
     const ev = () => rnd(1, 49) * 2, od = () => rnd(0, 49) * 2 + 1;
     if (target) return [ev(), ev()];
     const kind = rnd(0, 2);
@@ -64,7 +64,7 @@
         clear();
         const miss = st.targets - st.hits;
         const avgRt = st.rts.length ? st.rts.reduce((a, b) => a + b, 0) / st.rts.length : 0;
-        const score = Math.max(0, (st.hits - st.fa * 0.8) / Math.max(1, st.targets) * 100);
+        const score = Math.max(0, (st.hits - st.fa * 1.2) / Math.max(1, st.targets) * 100);
         done({ score, stats: [{ label: 'Treffer', value: `${st.hits} von ${st.targets}` }, { label: 'Verpasst', value: miss }, { label: 'Fehlalarme', value: st.fa }, { label: 'Ø Reaktion', value: avgRt ? U.fmtNum(avgRt / 1000, 2) + ' s' : '–' }] });
       }
       later(() => show(0), 700);

@@ -2,12 +2,12 @@
 (() => {
   const { rnd, pick } = U;
   const LETTERS = 'BDFGKLMNPRSTVZ'.split('');
-  const SHOW = 1000, ISI = 1400, COUNT = 30;
+  const SHOW = 800, ISI = 1000, COUNT = 45;
 
   function makeSeq(n, count) {
     const s = [];
     for (let i = 0; i < count; i++) {
-      if (i >= n && Math.random() < 0.3) s.push(s[i - n]);
+      if (i >= n && Math.random() < 0.33) s.push(s[i - n]);
       else { let l; do { l = pick(LETTERS); } while (i >= n && l === s[i - n]); s.push(l); }
     }
     return s;
@@ -66,7 +66,7 @@
       function finish() {
         clear();
         const misses = st.targets - st.hits;
-        const score = Math.min(CAP[n] || 100, Math.max(0, (st.hits - st.fa * 0.7) / Math.max(1, st.targets) * 100));
+        const score = Math.min(CAP[n] || 100, Math.max(0, (st.hits - st.fa * 1.0) / Math.max(1, st.targets) * 100));
         done({
           score,
           stats: [{ label: 'Treffer', value: `${st.hits} von ${st.targets}` }, { label: 'Verpasst', value: misses }, { label: 'Fehlalarme', value: st.fa }, { label: 'Modus', value: n + '-Back' }]

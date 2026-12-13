@@ -26,13 +26,23 @@
       () => { const n1 = rnd(3, 9), k = rnd(4, 15), n2 = rnd(n1 + 1, 14); return { q: `${n1} Teile wiegen ${n1 * k} kg`, ctx: `Wie viel kg wiegen ${n2} Teile?`, a: n2 * k }; }
     ]
   };
-  gens.test = [...gens.mittel, ...gens.schwer];   // gemischt wie im Test: mittlere und schwere Aufgaben
+  // Testaufgaben: bewusst schwer (zweistellig mal zweistellig, Klammern, Prozent, Treibstoff, Flugstrecke, Dreisatz)
+  gens.test = [
+    () => { const a = rnd(23, 89), b = rnd(12, 48); return { q: `${a} × ${b}`, a: a * b }; },
+    () => { const a = rnd(12, 49), b = rnd(12, 49), c = rnd(3, 9); return { q: `(${a} + ${b}) × ${c}`, a: (a + b) * c }; },
+    () => { const b = rnd(13, 29), r = rnd(15, 79); return { q: `${b * r} ÷ ${b}`, a: r }; },
+    () => { const p = pick([15, 35, 45, 65, 85]), n = rnd(3, 60) * 20; return { q: `${p} % von ${n}`, a: (n * p) / 100 }; },
+    () => { const lh = rnd(8, 49) * 50, h = pick([1.5, 2.5, 3.5, 4.5, 5.5, 6.5]); return { q: `${lh} l/h · ${U.fmtNum(h)} h`, ctx: 'Wie viele Liter Treibstoff werden verbraucht?', a: lh * h }; },
+    () => { const kt = pick([150, 210, 270, 330, 390, 450, 510, 570]), min = 2 * rnd(2, 22); return { q: `${kt} kt · ${min} min`, ctx: 'Wie viele nautische Meilen (nm) in dieser Zeit?', a: (kt / 60) * min }; },
+    () => { const n1 = rnd(3, 9), k = rnd(6, 19), n2 = rnd(n1 + 2, 17); return { q: `${n1} Teile wiegen ${n1 * k} kg`, ctx: `Wie viel kg wiegen ${n2} Teile?`, a: n2 * k }; },
+    () => { const a = rnd(120, 480), b = rnd(120, 480), c = rnd(15, 99); return { q: `${a} + ${b} − ${c}`, a: a + b - c }; }
+  ];
   // Aufgabenzeit, die für volle Punktzahl nötig ist (Sekunden pro richtige Aufgabe)
-  const PACE = { leicht: 4, mittel: 7, schwer: 10, test: 8.5 };
+  const PACE = { leicht: 4, mittel: 7, schwer: 10, test: 7 };
   const CAP = { leicht: 75, mittel: 100, schwer: 100, test: 100 };
 
   Modules.register({
-    id: 'rechnen', group: 'rechnen', title: 'Kopfrechnen', testMinutes: 3,
+    id: 'rechnen', group: 'rechnen', title: 'Kopfrechnen', testMinutes: 3, _gens: gens,
     blurb: 'Rechnen unter Zeitdruck, ohne Taschenrechner: Grundrechenarten, Prozent, Dreisatz sowie Flug- und Treibstoffaufgaben.',
     rules: [
       'Du siehst eine Aufgabe und tippst das Ergebnis ein. Mit Enter bestätigst du.',
@@ -97,7 +107,7 @@
         const total = st.correct + st.wrong;
         const avg = st.times.length ? st.times.reduce((a, b) => a + b, 0) / st.times.length : 0;
         const target = duration / PACE[level];
-        const net = Math.max(0, st.correct - st.wrong * 0.5);
+        const net = Math.max(0, st.correct - st.wrong * (level === 'test' ? 1 : 0.5));   // streng: ein Fehler hebt eine richtige Antwort auf
         const score = Math.min(CAP[level], net / target * 100);
         done({
           score,

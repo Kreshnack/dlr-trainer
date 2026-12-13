@@ -49,7 +49,7 @@
     return `<svg viewBox="0 0 ${size * s} ${size * s}" class="fig" aria-hidden="true">${cells.map(([r, c]) => `<rect x="${c * s + 1}" y="${r * s + 1}" width="${s - 2}" height="${s - 2}" rx="3" fill="#cfe3f7"/>`).join('')}</svg>`;
   }
 
-  const PACE = { leicht: 9, mittel: 13, schwer: 18 };
+  const PACE = { leicht: 9, mittel: 13, schwer: 10 };
   const CAP = { leicht: 75, mittel: 100, schwer: 100 };
 
   Modules.register({
@@ -105,7 +105,7 @@
         if (left <= 0) {
           cleanup();
           const total = st.correct + st.wrong, avg = st.times.length ? st.times.reduce((a, b) => a + b, 0) / st.times.length : 0;
-          const score = Math.min(CAP[level], Math.max(0, st.correct - st.wrong * 0.33) / (duration / PACE[level]) * 100);
+          const score = Math.min(CAP[level], Math.max(0, st.correct - st.wrong * 1) / (duration / PACE[level]) * 100);
           done({ score, stats: [{ label: 'Richtig', value: st.correct }, { label: 'Falsch', value: st.wrong }, { label: 'Genauigkeit', value: (total ? Math.round(st.correct / total * 100) : 0) + ' %' }, { label: 'Ø pro Aufgabe', value: U.fmtNum(avg) + ' s' }] });
         }
       }, 100);

@@ -47,7 +47,7 @@
           if (left <= 0) {
             cleanup();
             const total = st.correct + st.wrong, avg = st.times.length ? st.times.reduce((a, b) => a + b, 0) / st.times.length : 0;
-            const score = Math.max(0, st.correct - st.wrong * 0.25) / (duration / def.pace) * 100;
+            const score = Math.max(0, st.correct - st.wrong * 0.5) / (duration / def.pace) * 100;
             done({
               score,
               stats: [{ label: 'Richtig', value: st.correct }, { label: 'Falsch', value: st.wrong }, { label: 'Genauigkeit', value: (total ? Math.round(st.correct / total * 100) : 0) + ' %' }, { label: 'Ø pro Frage', value: U.fmtNum(avg) + ' s' }],
@@ -62,13 +62,13 @@
   }
 
   quiz({
-    id: 'physik', title: 'Physik & Technik', testMinutes: 5, pace: 16, bank: BANK_PHYSIK,
+    id: 'physik', title: 'Physik & Technik', testMinutes: 5, pace: 14, bank: BANK_PHYSIK,
     blurb: `Physikalisches und technisches Grundwissen: Mechanik, Druck, Strömung, Wärme, Elektrik und Navigation (${BANK_PHYSIK.length} Fragen).`,
     rules: ['Du bekommst Fragen mit vier Antworten, genau eine ist richtig.', 'Beantworte so viele Fragen wie möglich, bis die Zeit abläuft.', 'Falsche Antworten kosten etwas Punkte. Rate nur, wenn du eine Antwort ausschließen kannst.', 'Eine Frage erscheint erst wieder, wenn alle anderen einmal dran waren. Rechnen ist ohne Taschenrechner gedacht.'],
     tip: 'Schreibe bei Rechenfragen kurz die Formel hin und achte auf die Einheiten. Oft lässt sich schon durch Abschätzen eine Antwort ausschließen.'
   });
   quiz({
-    id: 'englisch', title: 'Englisch', testMinutes: 5, pace: 12, bank: BANK_ENGLISCH,
+    id: 'englisch', title: 'Englisch', testMinutes: 5, pace: 9, bank: BANK_ENGLISCH,
     blurb: `Aviation English und Grundlagen: Begriffe, Abkürzungen, Funkphraseologie, Grammatik und Leseverständnis (${BANK_ENGLISCH.length} Fragen).`,
     rules: ['Du bekommst Fragen auf Englisch mit vier Antworten, genau eine ist richtig.', 'Beantworte so viele Fragen wie möglich, bis die Zeit abläuft.', 'Falsche Antworten kosten etwas Punkte.', 'Eine Frage erscheint erst wieder, wenn alle anderen einmal dran waren.'],
     tip: 'Achte bei Grammatikfragen auf Signalwörter wie „since“, „for“, „yesterday“ oder „by the time“. Sie verraten meist die Zeitform.'
