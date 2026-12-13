@@ -63,4 +63,4 @@ Ergebnisse und die Liste gesehener Aufgaben liegen im `localStorage` des Browser
 
 ## Zeit pro Aufgabe
 Alle Aufgaben haben eine feste Anzahl und eine feste Zeit pro Aufgabe (ohne Antwort geht es automatisch weiter und es gibt keine Punkte):
-Kurvenzählen 20 Linien × 5 s (immer 13 Kurven), Dreieckstest 45 × 4 s, Würfelnetze 12 × (5 s Netz + 10 s Antwort), Uhren lesen 12 × (2,8 s Bild + 10 s Eingabe), Physik 15 × 25 s, Englisch 15 × 15 s, N-Back 2-/3-/4-Back mit je 30 Formen.
+Kurvenzählen 20 Linien × (5 s ansehen + 5 s antworten, immer 13 Kurven), Dreieckstest 45 × 4 s, Würfelnetze 12 × (5 s Netz + 10 s Antwort), Uhren lesen 12 × (2,8 s Bild + 10 s Eingabe), Physik 15 × 25 s, Englisch 15 × 15 s, N-Back 2-/3-/4-Back mit je 30 Formen.

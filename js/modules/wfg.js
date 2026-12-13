@@ -2,7 +2,7 @@
 (() => {
   const { rnd, pick, shuffle } = U;
   const VW = 520, VH = 380, MARGIN = 24;
-  const TURNS = 13, N_TASKS = 20, LIMIT = 5000;   // immer 13 Kurven, 20 Linien, je 5 Sekunden
+  const TURNS = 13, N_TASKS = 20, READ_MS = 5000, LIMIT = 5000;   // immer 13 Kurven, 20 Linien: 5 s ansehen, danach 5 s zum Antworten
 
   function segDist(a, b, c, d) {   // kleinster Abstand zweier Strecken ab und cd (0 bei Kreuzung)
     const cross = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
@@ -55,13 +55,13 @@
   }
 
   Modules.register({
-    id: 'wfg', group: 'raum', title: 'Kurvenzählen', testMinutes: 2, _make: makeTask, _route: makeRoute,
+    id: 'wfg', group: 'raum', title: 'Kurvenzählen', testMinutes: 4, _make: makeTask, _route: makeRoute,
     blurb: 'Räumliche Orientierung: Links- oder Rechtskurven einer Route zählen, so wie die Fahrenden sie erleben.',
     rules: [
       'Du siehst eine Linie mit schrägen Abschnitten. Sie beginnt einfach irgendwo, der gelbe Pfeil zeigt das Ende und die Richtung.',
       'Stell dir vor, du fährst die Linie bis zum Pfeil entlang. Gezählt werden die Kurven aus deiner Sicht, nicht die auf dem Bild.',
       'Oben steht ein großes L (Linkskurven zählen) oder ein großes R (Rechtskurven zählen). Wähle die richtige Anzahl.',
-      'Jede Linie hat immer genau 13 Kurven. Du hast pro Linie 5 Sekunden, danach geht es automatisch weiter (ohne Antwort gibt es keine Punkte). Es sind 20 Linien. Falsche Antworten kosten Punkte, die Linien wiederholen sich nicht.'
+      'Jede Linie hat immer genau 13 Kurven. Die Linie ist 5 Sekunden zu sehen und verschwindet dann. Danach erscheinen die Antworten, und du hast zusätzlich 5 Sekunden zum Antippen (ohne Antwort gibt es keine Punkte). Es sind 20 Linien. Falsche Antworten kosten Punkte, die Linien wiederholen sich nicht.'
     ],
     tip: 'Fahre die Linie mit dem Finger nach und zähle laut nur die gefragte Kurvenart. Achte darauf, dass sich links und rechts mit der Fahrtrichtung ändern, nicht mit dem Bild.',
     extra: '<div class="tipbox" style="margin:14px 0"><b>Wichtig: Was bedeuten L und R?</b><p><b style="color:#d98a00;font-size:1.3em">L</b> = zähle die <b>Linkskurven</b> der Route.<br><b style="color:#d98a00;font-size:1.3em">R</b> = zähle die <b>Rechtskurven</b> der Route.<br>Gezählt wird aus Sicht der Fahrenden vom Anfang der Linie bis zum gelben Pfeil. Jeder Knick zählt, ob flach oder spitz. Dann wählst du die passende Zahl.</p></div>',
@@ -69,13 +69,14 @@
 
     run(root, cfg, done) {
       return Runner.mc(root, {
-        n: N_TASKS, limit: LIMIT,
+        n: N_TASKS, limit: LIMIT, read: { ms: READ_MS, leave(t, $) { $('#fig').style.visibility = 'hidden'; } },
         layout: `<div class="qtext" id="q" style="min-height:1.2em"></div><div class="wfgbox" id="fig"></div>
-          <div class="m-opts wfgopts" id="opts" style="max-width:560px;margin-left:auto;margin-right:auto"></div><div class="m-hint">Anklicken oder Tasten 1–4 (von links nach rechts)</div>`,
+          <div class="m-opts wfgopts" id="opts" style="max-width:560px;margin-left:auto;margin-right:auto;visibility:hidden"></div><div class="m-hint" id="hint"></div>`,
+        open(t, $) { $('#opts').style.visibility = 'visible'; $('#hint').textContent = 'Anklicken oder Tasten 1–4 (von links nach rechts)'; },
         make: () => Store.fresh('wfg', makeTask, t => t.key),
         show(t, $) {
           $('#q').innerHTML = `<span style="font-size:3.2rem;font-weight:800;color:var(--amber);line-height:1">${t.askLeft ? 'L' : 'R'}</span>`;
-          $('#fig').innerHTML = svg(t.route);
+          $('#fig').innerHTML = svg(t.route); $('#fig').style.visibility = 'visible'; $('#opts').style.visibility = 'hidden'; $('#hint').textContent = '';
           $('#opts').innerHTML = t.opts.map((o, i) => `<button class="m-opt" type="button" data-i="${i}"><span style="width:100%;text-align:center;font-size:1.4rem">${o}</span></button>`).join('');
         },
         pick: (el) => { const b = el.closest('.m-opt'); return b ? Number(b.dataset.i) : -1; },

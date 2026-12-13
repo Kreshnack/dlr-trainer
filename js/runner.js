@@ -8,7 +8,7 @@ const Runner = (() => {
      keyIdx(e, task) → Index, optCount(task) */
   function mc(root, spec, done) {
     const N = spec.n, st = { i: -1, res: [], task: null, t0: 0, open: false, answered: 0 };
-    let tm = null, to = null, dead = false;
+    let tm = null, to = null, to2 = null, dead = false;
     root.innerHTML = `
       <div class="m-hud"><div class="m-box"><b id="p">0/${N}</b><span>Aufgabe</span></div>
       <div class="m-box"><b id="c">0</b><span>Beantwortet</span></div></div>
@@ -29,7 +29,7 @@ const Runner = (() => {
       spec.show(st.task, $, st.i);
       if (spec.read) {
         if (spec.read.enter) spec.read.enter(st.task, $);
-        runBar(spec.read.ms, true);
+        if (spec.read.barFrom) { fill.style.transition = 'none'; fill.style.width = '0%'; to2 = setTimeout(() => runBar(spec.read.ms - spec.read.barFrom, true), spec.read.barFrom); } else runBar(spec.read.ms, true);
         to = setTimeout(() => { if (spec.read.leave) spec.read.leave(st.task, $); openAnswer(); }, spec.read.ms);
       } else openAnswer();
     }
@@ -59,7 +59,7 @@ const Runner = (() => {
       if (i !== null && i !== undefined && i >= 0) { e.preventDefault(); choose(i); }
     };
     root.addEventListener('click', onClick); document.addEventListener('keydown', onKey);
-    function cleanup() { dead = true; clearTimeout(tm); clearTimeout(to); document.removeEventListener('keydown', onKey); root.removeEventListener('click', onClick); if (spec.cleanup) spec.cleanup(); }
+    function cleanup() { dead = true; clearTimeout(tm); clearTimeout(to); clearTimeout(to2); document.removeEventListener('keydown', onKey); root.removeEventListener('click', onClick); if (spec.cleanup) spec.cleanup(); }
     function finish() {
       cleanup();
       const c = st.res.filter(r => r.ok).length, u = st.res.filter(r => !r.answered).length, w = st.res.length - c - u;

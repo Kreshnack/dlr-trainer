@@ -63,7 +63,7 @@
           $('#grid').style.visibility = 'hidden'; $('#inp').hidden = true; $('#hint').textContent = '';
           timers.push(setTimeout(() => { $('#grid').innerHTML = gridHtml(t); $('#grid').style.visibility = 'visible'; }, BRIEF_MS));
         },
-        read: { ms: BRIEF_MS + SHOW_MS, leave(t, $) { $('#grid').style.visibility = 'hidden'; $('#grid').innerHTML = ''; } },
+        read: { ms: BRIEF_MS + SHOW_MS, barFrom: BRIEF_MS, leave(t, $) { $('#grid').style.visibility = 'hidden'; $('#grid').innerHTML = ''; } },
         open(t, $) {
           $('#crit').innerHTML = 'Gib die Werte ein: ' + t.crit.txt;
           $('#inp').hidden = false; $('#hint').textContent = 'Vier Zahlen: links nach rechts, Reihe für Reihe. 0 = nicht gesehen';
