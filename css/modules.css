@@ -115,7 +115,7 @@
 @media (max-width: 520px) { .panelgrid { grid-template-columns: repeat(2, 1fr); } }
 
 /* Kurvenzählen */
-.wfgbox { margin: 4px auto; max-width: 400px; background: rgba(255,255,255,.04); border-radius: 12px; padding: 8px; }
+.wfgbox { margin: 4px auto; max-width: 560px; background: rgba(255,255,255,.04); border-radius: 12px; padding: 8px; }
 .wfg { display: block; width: 100%; }
 
 .m-opt.picked, .cubebtn.picked { background: rgba(255,255,255,.22); border-color: rgba(255,255,255,.7); }

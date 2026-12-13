@@ -2,12 +2,12 @@
 (() => {
   const { rnd, pick } = U;
   const norm360 = (v) => ((v % 360) + 360) % 360;
-  /* tol = halbe Breite des grünen Bereichs; sg = Richtung der Anzeige (beim Kurs dreht die Rose gegen den Wert) */
+  /* tol = halbe Breite des grünen Bereichs; sg = Richtung der Anzeige */
   const DIALS = [
     { n: 'Fahrt', k: 'q', tol: 20, sg: 1, make: () => 10 * rnd(10, 28),
       svg: (d) => Instr.asi(U.clamp(d.tgt + d.cur, 15, 345), { lo: d.tgt - d.tol, hi: d.tgt + d.tol }) },
-    { n: 'Kurs', k: 'w', tol: 10, sg: -1, make: () => 5 * rnd(0, 71),
-      svg: (d) => Instr.heading(norm360(d.tgt + d.cur), { bug: d.tgt, tol: d.tol }) },
+    { n: 'Kurs', k: 'w', tol: 10, sg: 1, make: () => 5 * rnd(0, 71),
+      svg: (d) => Instr.compass(norm360(d.tgt + d.cur), { lo: d.tgt - d.tol, hi: d.tgt + d.tol }) },
     { n: 'Höhe', k: 'e', tol: 100, sg: 1, make: () => 100 * rnd(15, 45),
       svg: (d) => Instr.altimeter(d.tgt + d.cur, { lo: d.tgt - d.tol, hi: d.tgt + d.tol }) }
   ];
@@ -30,7 +30,7 @@
     id: 'multitask', group: 'instrumente', title: 'Instrumentenkoordination', testMinutes: 3,
     blurb: 'Wie im Cockpit: Drei Instrumente laufen von selbst aus dem grünen Bereich, du hältst sie auf Kurs und hörst nebenbei auf Zahlen mit wechselnder Regel.',
     rules: [
-      'Fahrt, Kurs und Höhe wandern ständig von selbst aus dem grünen Bereich, manchmal springen sie durch eine Böe. Halte alle drei so lange wie möglich im Grünen. Beim Kurs ist die blaue Marke die „Nadel“, bei der Höhe zählt der lange weiße Zeiger.',
+      'Fahrt, Kurs und Höhe wandern ständig von selbst aus dem grünen Bereich, manchmal springen sie durch eine Böe. Halte alle drei so lange wie möglich im Grünen. Bei der Höhe zählt der lange weiße Zeiger.',
       'Steuern mit Q (Fahrt), W (Kurs) und E (Höhe): <b>Kurz drücken = Zeiger geht einen Schritt nach hinten</b> (gegen den Uhrzeigersinn). <b>Gedrückt halten = Zeiger läuft nach vorne</b> (im Uhrzeigersinn), solange du hältst. Mit Maus oder Finger genauso: auf das Instrument tippen oder drauf halten.',
       'Daneben hörst du laufend Zahlen. Unten steht die Regel, zum Beispiel „Zahl 7 → C, Zahl 2 → V“. Drücke bei genau diesen Zahlen die passende Taste. Die Regel wechselt alle 30 Sekunden.',
       'Bewertet wird, wie lange die Instrumente im Grünen sind, und wie sicher du die Zahlen erkennst. Beides zählt.'

@@ -53,6 +53,15 @@ const Instr = (() => {
     return wrap(`<g transform="rotate(${f(-h)} 110 110)">${card}</g>${band}${plane}<path d="M110 26 L102 8 L118 8 Z" fill="#f2a900" stroke="#0b141f" stroke-width="1.5"/>`, 'Kurskreisel');
   }
 
+  /* Kompass mit festem Rand und beweglicher Nadel (Kurs 0–360, 0 = Nord oben) */
+  function compass(h, band) {
+    let s = band ? arc(band.lo, band.hi, 95, BAND, 8) : '';
+    for (let i = 0; i < 72; i++) { const a = i * 5, maj = i % 2 === 0; s += line(pt(a, maj ? 82 : 91), pt(a, 100), maj ? 3 : 1.4); }
+    for (let a = 0; a < 360; a += 30) { const lab = a % 90 === 0 ? ['N', 'E', 'S', 'W'][a / 90] : String(a / 10); s += text(pt(a, 66), lab, a % 90 === 0 ? 20 : 15, a === 0 ? '#ff7a73' : '#fff'); }
+    s += text([110, 92], 'KURS', 11, '#8fa6bf') + hand(h, 86, 4.5, '#f2a900', 20);
+    return wrap(s + hub, 'Kompass');
+  }
+
   /* Steig-/Sinkrate: 0 links, nach oben = Steigen. 2000 ft/min = 150 Grad */
   const vsiAngle = (v) => 180 - v / 2000 * 150;
   function vsi(fpm) {
@@ -81,15 +90,18 @@ const Instr = (() => {
   const dialAngle = (v, max) => -135 + v / max * 270;
   function dial(max, value, opt = {}) {
     const light = opt.face === 'light', fg = light ? '#16222f' : '#dfe8f2', bg = light ? '#f2f5f8' : '#0b141f';
-    const unit = max / 50;
+    const N = opt.ticks || 50, unit = max / N, per = N / 10;
     let s = '';
-    for (let i = 0; i <= 50; i++) { const maj = i % 5 === 0, a = dialAngle(i * unit, max); s += line(pt(a, maj ? 80 : 90), pt(a, 100), maj ? 3 : 1.3, fg); }
-    for (let i = 0; i <= 10; i++) s += text(pt(dialAngle(i * max / 10, max), 62), String(Math.round(i * max / 10)), max >= 100 ? 14 : 16, fg);
+    for (let i = 0; i <= N; i++) { const maj = i % per === 0, a = dialAngle(i * unit, max); s += line(pt(a, maj ? 80 : 90), pt(a, 100), maj ? 3 : 1.3, fg); }
     s += hand(dialAngle(value, max), 88, 4.2, '#f2a900', 18);
+    /* Zahlen über dem Zeiger, mit Rand in der Zifferblattfarbe: bleiben immer lesbar */
+    let labs = '';
+    for (let i = 0; i <= 10; i++) labs += text(pt(dialAngle(i * max / 10, max), 62), String(Math.round(i * max / 10)), max >= 1000 ? 12 : max >= 100 ? 14 : 16, fg);
+    s += `<g stroke="${bg}" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round">${labs}</g>`;
     const frame = opt.shape === 'square'
       ? `<rect x="6" y="6" width="208" height="208" rx="26" fill="${bg}" stroke="#3a5069" stroke-width="4"/>`
       : `<circle cx="110" cy="110" r="106" fill="${bg}" stroke="#3a5069" stroke-width="4"/>`;
     return `<svg viewBox="0 0 220 220" class="inst" role="img" aria-label="Zeigerinstrument">${frame}${s}<circle cx="110" cy="110" r="7" fill="${fg}"/></svg>`;
   }
-  return { altimeter, asi, heading, vsi, thrust, dial };
+  return { altimeter, asi, heading, compass, vsi, thrust, dial };
 })();

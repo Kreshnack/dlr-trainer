@@ -1,33 +1,42 @@
 /* Modul: Kurvenzählen (angelehnt an den DLR-Test „Pfadfigur“): Links- oder Rechtskurven einer Route zählen. */
 (() => {
   const { rnd, pick, shuffle } = U;
-  const W = 11, H = 8;
-  const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];     // Norden, Osten, Süden, Westen (y wächst nach unten)
+  const VW = 520, VH = 380, MARGIN = 28;
 
-  /* Zufällige, sich nicht kreuzende Route mit 90°-Kurven. Gezählt wird aus Sicht der Fahrenden. */
+  function segDist(a, b, c, d) {   // kleinster Abstand zweier Strecken ab und cd (0 bei Kreuzung)
+    const cross = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+    if (cross(a, b, c) * cross(a, b, d) < 0 && cross(c, d, a) * cross(c, d, b) < 0) return 0;
+    const pd = (p, s1, s2) => { const dx = s2[0] - s1[0], dy = s2[1] - s1[1], l2 = dx * dx + dy * dy || 1; const t = Math.max(0, Math.min(1, ((p[0] - s1[0]) * dx + (p[1] - s1[1]) * dy) / l2)); return Math.hypot(p[0] - s1[0] - t * dx, p[1] - s1[1] - t * dy); };
+    return Math.min(pd(a, c, d), pd(b, c, d), pd(c, a, b), pd(d, a, b));
+  }
+
+  /* Zufällige, sich nicht kreuzende Linie aus schrägen Strecken mit beliebigen Kurvenwinkeln.
+     Gezählt wird aus Sicht der Fahrenden: Drehung gegen den Uhrzeigersinn auf dem Bild = Linkskurve. */
   function makeRoute(nTurns) {
-    for (let tries = 0; tries < 400; tries++) {
-      let x = rnd(2, W - 3), y = rnd(2, H - 3), d = rnd(0, 3);
-      const pts = [[x, y]], seen = new Set([x + ',' + y]);
-      let left = 0, right = 0, ok = true;
+    for (let tries = 0; tries < 1500; tries++) {
+      let x = rnd(110, VW - 110), y = rnd(90, VH - 90), ang = Math.random() * 360;
+      const pts = [[x, y]]; let left = 0, right = 0, ok = true;
       for (let seg = 0; seg <= nTurns && ok; seg++) {
-        const len = rnd(1, 3);
-        for (let k = 0; k < len; k++) {
-          x += DIRS[d][0]; y += DIRS[d][1];
-          if (x < 0 || y < 0 || x >= W || y >= H || seen.has(x + ',' + y)) { ok = false; break; }
-          seen.add(x + ',' + y);
-        }
+        const len = rnd(55, 115), rad = ang * Math.PI / 180;
+        x += Math.cos(rad) * len; y += Math.sin(rad) * len;
+        x = Math.round(x * 10) / 10; y = Math.round(y * 10) / 10;
+        if (x < MARGIN || y < MARGIN || x > VW - MARGIN || y > VH - MARGIN) { ok = false; break; }
+        const n = pts.length;
+        for (let i = 0; i < n - 2; i++) if (segDist(pts[i], pts[i + 1], pts[n - 1], [x, y]) < 16) { ok = false; break; }
         if (!ok) break;
         pts.push([x, y]);
-        if (seg < nTurns) { const turnRight = Math.random() < 0.5; d = (d + (turnRight ? 1 : 3)) % 4; turnRight ? right++ : left++; }
+        if (seg < nTurns) {
+          const turn = rnd(32, 125), right_ = Math.random() < 0.5;   // y zeigt nach unten: positiver Winkel = Drehung im Uhrzeigersinn = rechts
+          ang += right_ ? turn : -turn; right_ ? right++ : left++;
+        }
       }
-      if (ok && left > 0 && right > 0) return { pts, left, right, dir: d };
+      if (ok && left > 0 && right > 0) return { pts, left, right };
     }
     return makeRoute(nTurns);
   }
 
   function makeTask() {
-    const r = makeRoute(rnd(7, 12));
+    const r = makeRoute(rnd(6, 10));
     const askLeft = Math.random() < 0.5;
     const ans = askLeft ? r.left : r.right;
     const cands = [ans + 1, ans - 1, ans + 2, ans - 2, askLeft ? r.right : r.left, r.left + r.right].filter(v => v >= 0 && v !== ans);
@@ -36,14 +45,11 @@
   }
 
   function svg(r) {
-    const s = 44, pad = 20, w = (W - 1) * s + pad * 2, h = (H - 1) * s + pad * 2;
-    const P = r.pts.map(([x, y]) => [pad + x * s, pad + y * s]);
-    const path = P.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
+    const P = r.pts, path = P.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
     const [ex, ey] = P[P.length - 1], [bx, by] = P[P.length - 2];
     const ang = Math.atan2(ey - by, ex - bx) * 180 / Math.PI;
-    return `<svg viewBox="0 0 ${w} ${h}" class="wfg" role="img" aria-label="Route">
+    return `<svg viewBox="0 0 ${VW} ${VH}" class="wfg" role="img" aria-label="Linie">
       <path d="${path}" fill="none" stroke="#cfe3f7" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-      <circle cx="${P[0][0]}" cy="${P[0][1]}" r="8" fill="#4fe0a0"/>
       <g transform="translate(${ex} ${ey}) rotate(${ang})"><path d="M-9 -10 L11 0 L-9 10 Z" fill="#f2a900"/></g></svg>`;
   }
 
@@ -51,13 +57,13 @@
     id: 'wfg', group: 'raum', title: 'Kurvenzählen', testMinutes: 3, _make: makeTask, _route: makeRoute,
     blurb: 'Räumliche Orientierung: Links- oder Rechtskurven einer Route zählen, so wie die Fahrenden sie erleben.',
     rules: [
-      'Du siehst eine Route. Der grüne Punkt ist der Start, der gelbe Pfeil das Ziel.',
-      'Stell dir vor, du fährst die Route vom Start zum Ziel. Gezählt werden die Kurven aus deiner Sicht, nicht die auf dem Bild.',
+      'Du siehst eine Linie mit schrägen Abschnitten. Sie beginnt einfach irgendwo, der gelbe Pfeil zeigt das Ende und die Richtung.',
+      'Stell dir vor, du fährst die Linie bis zum Pfeil entlang. Gezählt werden die Kurven aus deiner Sicht, nicht die auf dem Bild.',
       'Oben steht ein großes L (Linkskurven zählen) oder ein großes R (Rechtskurven zählen). Wähle die richtige Anzahl.',
       'Falsche Antworten kosten Punkte. Die Routen werden zufällig erzeugt und wiederholen sich nicht.'
     ],
-    tip: 'Fahre die Route mit dem Finger nach und zähle laut nur die gefragte Kurvenart. Achte darauf, dass sich links und rechts mit der Fahrtrichtung ändern, nicht mit dem Bild.',
-    extra: '<div class="tipbox" style="margin:14px 0"><b>Wichtig: Was bedeuten L und R?</b><p><b style="color:#d98a00;font-size:1.3em">L</b> = zähle die <b>Linkskurven</b> der Route.<br><b style="color:#d98a00;font-size:1.3em">R</b> = zähle die <b>Rechtskurven</b> der Route.<br>Gezählt wird aus Sicht der Fahrenden vom grünen Start bis zum gelben Pfeil. Dann wählst du die passende Zahl.</p></div>',
+    tip: 'Fahre die Linie mit dem Finger nach und zähle laut nur die gefragte Kurvenart. Achte darauf, dass sich links und rechts mit der Fahrtrichtung ändern, nicht mit dem Bild.',
+    extra: '<div class="tipbox" style="margin:14px 0"><b>Wichtig: Was bedeuten L und R?</b><p><b style="color:#d98a00;font-size:1.3em">L</b> = zähle die <b>Linkskurven</b> der Route.<br><b style="color:#d98a00;font-size:1.3em">R</b> = zähle die <b>Rechtskurven</b> der Route.<br>Gezählt wird aus Sicht der Fahrenden vom Anfang der Linie bis zum gelben Pfeil. Jeder Knick zählt, ob flach oder spitz. Dann wählst du die passende Zahl.</p></div>',
     test: { duration: 180 },
 
     run(root, cfg, done) {
