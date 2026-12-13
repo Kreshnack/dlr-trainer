@@ -12,7 +12,7 @@
         let timer = null, locked = false, to = null;
         root.innerHTML = `
           <div class="m-hud"><div class="m-box"><b id="t">${U.fmtTime(duration)}</b><span>Zeit</span></div>
-          <div class="m-box"><b id="c" class="good">0</b><span>Richtig</span></div><div class="m-box"><b id="w" class="bad">0</b><span>Falsch</span></div></div>
+          <div class="m-box"><b id="c">0</b><span>Beantwortet</span></div></div>
           <div class="m-bar" id="bar"><i></i></div>
           <div class="m-center"><div class="qtext" id="q"></div><div class="m-opts qopts" id="opts"></div><div class="m-hint">Tasten 1–4 oder anklicken</div></div>`;
         const $ = (s) => root.querySelector(s);
@@ -29,11 +29,11 @@
           if (locked) return; locked = true;
           const btns = root.querySelectorAll('.m-opt'), ok = st.opts[i].ok;
           st.times.push((performance.now() - st.t0) / 1000);
-          btns[i].classList.add(ok ? 'right' : 'wrong');
-          if (!ok) { btns[st.opts.findIndex(o => o.ok)].classList.add('right'); st.mistakes.push({ q: st.q.q, a: st.q.a }); }
+          btns[i].classList.add('picked');
+          if (!ok) st.mistakes.push({ q: st.q.q, a: st.q.a, given: st.opts[i].t });
           ok ? st.correct++ : st.wrong++;
-          $('#c').textContent = st.correct; $('#w').textContent = st.wrong;
-          to = setTimeout(next, ok ? 250 : 1100);
+          $('#c').textContent = st.correct + st.wrong;
+          to = setTimeout(next, 200);
         }
         const onClick = (e) => { const b = e.target.closest('.m-opt'); if (b) choose(Number(b.dataset.i)); };
         const onKey = (e) => { const n = Number(e.key); if (n >= 1 && n <= 4) choose(n - 1); };
@@ -51,7 +51,7 @@
             done({
               score,
               stats: [{ label: 'Richtig', value: st.correct }, { label: 'Falsch', value: st.wrong }, { label: 'Genauigkeit', value: (total ? Math.round(st.correct / total * 100) : 0) + ' %' }, { label: 'Ø pro Frage', value: U.fmtNum(avg) + ' s' }],
-              notes: st.mistakes.length ? `<h4>Das solltest du nachschlagen</h4><table class="m-table"><thead><tr><th>Frage</th><th>Richtige Antwort</th></tr></thead><tbody>${st.mistakes.slice(0, 12).map(m => `<tr><td>${U.esc(m.q)}</td><td class="ok">${U.esc(m.a)}</td></tr>`).join('')}</tbody></table>` : '<h4>Fehlerfrei</h4>Keine falsche Antwort in dieser Runde.'
+              notes: st.mistakes.length ? `<h4>Das solltest du nachschlagen</h4><table class="m-table"><thead><tr><th>Frage</th><th>Deine Antwort</th><th>Richtig</th></tr></thead><tbody>${st.mistakes.slice(0, 20).map(m => `<tr><td>${U.esc(m.q)}</td><td class="no">${U.esc(m.given)}</td><td class="ok">${U.esc(m.a)}</td></tr>`).join('')}</tbody></table>` : '<h4>Fehlerfrei</h4>Keine falsche Antwort in dieser Runde.'
             });
           }
         }, 100);

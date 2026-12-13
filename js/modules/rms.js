@@ -1,7 +1,7 @@
 /* Modul: Zahlengedächtnis (RMS) – Ziffern werden vorgelesen, die letzten sind rückwärts zu nennen. */
 (() => {
   const { rnd } = U;
-  const N = 12, GAP = 1100;
+  const N = 12, GAP = 900;
 
   function makeTask(k) {
     const len = rnd(k + 2, k + 6), d = [];
@@ -13,7 +13,7 @@
     id: 'rms', group: 'zahlen', title: 'Zahlengedächtnis', testMinutes: 5, _make: makeTask,
     blurb: 'Ein Zahlenstrom wird vorgelesen. Du merkst dir immer die letzten Ziffern und nennst sie rückwärts.',
     rules: [
-      `Du hörst ${N} Mal eine Folge einzelner Ziffern, etwa eine pro Sekunde. Die Länge der Folge ist jedes Mal anders.`,
+      `Du hörst ${N} Mal eine Folge einzelner Ziffern, etwa eine pro 0,9 Sekunden. Die Länge der Folge ist jedes Mal anders.`,
       'Am Ende der Folge tippst du die letzten Ziffern in umgekehrter Reihenfolge ein. Zuerst die allerletzte Ziffer, dann die davor und so weiter.',
       'In den ersten 6 Durchgängen sind es die letzten 4 Ziffern, danach die letzten 5.',
       'Du weißt nicht, wann die Folge endet. Halte also immer die jeweils letzten Ziffern bereit. Kopfhörer sind hilfreich.'
@@ -27,7 +27,7 @@
       const st = { i: 0, correct: 0, mistakes: [] };
       let tm = null, over = false, task = null, noSpeech = !Sound.speechOk;
       root.innerHTML = `
-        <div class="m-hud"><div class="m-box"><b id="n">1 / ${N}</b><span>Durchgang</span></div><div class="m-box"><b id="c" class="good">0</b><span>Richtig</span></div></div>
+        <div class="m-hud"><div class="m-box"><b id="n">1 / ${N}</b><span>Durchgang</span></div><div class="m-box"><b id="c">0</b><span>Beantwortet</span></div></div>
         <div class="m-center"><div class="m-q" id="q" style="font-size:3rem">🔊</div><div class="m-ctx" id="ctx"></div>
         <form class="m-answer" id="form" autocomplete="off"><input id="ans" type="text" inputmode="numeric" aria-label="Ziffern rückwärts" autocomplete="off" disabled><button class="mbtn" type="submit">OK</button></form>
         <div class="m-hint" id="hint"></div></div>`;
@@ -47,7 +47,7 @@
             input.disabled = false; input.focus(); return;
           }
           const d = task.digits[j++];
-          if (noSpeech) $('#q').textContent = d; else Sound.speak(String(d), 1.0);
+          if (noSpeech) $('#q').textContent = d; else Sound.speak(String(d), 1.2);
           if (noSpeech) tm = setTimeout(() => { $('#q').textContent = ''; tm = setTimeout(tick, 250); }, GAP - 250);
           else tm = setTimeout(tick, GAP);
         }, 1200);
@@ -56,7 +56,7 @@
         e.preventDefault(); if (input.disabled) return;
         const raw = input.value.replace(/\D/g, '');
         if (raw === task.ans) st.correct++; else st.mistakes.push({ seq: task.digits.join(' '), k: task.k, given: raw || '–', right: task.ans });
-        $('#c').textContent = st.correct; input.disabled = true; st.i++;
+        $('#c').textContent = st.i + 1; input.disabled = true; st.i++;
         setTimeout(next, 600);
       });
       function finish() {

@@ -7,7 +7,7 @@ const Thumbs = (() => {
     return `<svg viewBox="0 0 30 30" width="34" height="34">${pick.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="2.6" fill="#dbe7f5"/>`).join('')}</svg>`;
   };
   const shape = (cells, c = '#cfe3f7') => `<svg viewBox="0 0 66 66" width="54" height="54">${cells.map(([r, q]) => `<rect x="${q * 20 + 2}" y="${r * 20 + 2}" width="18" height="18" rx="3" fill="${c}"/>`).join('')}</svg>`;
-  const cube = `<svg viewBox="-50 -52 100 104" width="84" height="84"><polygon points="-43,-25 0,-50 43,-25 0,0" fill="#3a6a9c" stroke="#0a1626" stroke-width="2"/><polygon points="-43,-25 0,0 0,50 -43,25" fill="#27527c" stroke="#0a1626" stroke-width="2"/><polygon points="0,0 43,-25 43,25 0,50" fill="#1b3f64" stroke="#0a1626" stroke-width="2"/><circle cx="0" cy="-25" r="8" fill="#f2a900"/><path d="M-30 -4l12 7M-30 4l12 7M-18 3v14" stroke="#5cc8ff" stroke-width="4.5" stroke-linecap="round" fill="none" transform="translate(0 5)"/><path d="M12 12l16 -9v18l-16 9z" fill="#fff"/></svg>`;
+  const cube = `<svg viewBox="-50 -52 100 104" width="84" height="84"><polygon points="-43,-25 0,-50 43,-25 0,0" fill="#3a6a9c" stroke="#0a1626" stroke-width="2"/><polygon points="-43,-25 0,0 0,50 -43,25" fill="#27527c" stroke="#0a1626" stroke-width="2"/><polygon points="0,0 43,-25 43,25 0,50" fill="#1b3f64" stroke="#0a1626" stroke-width="2"/><circle cx="-7" cy="-28" r="4.5" fill="#fff"/><circle cx="8" cy="-22" r="4.5" fill="#fff"/><circle cx="-30" cy="10" r="4.5" fill="#fff"/><circle cx="-16" cy="22" r="4.5" fill="#fff"/><circle cx="-25" cy="32" r="4.5" fill="#fff"/><circle cx="22" cy="10" r="4.5" fill="#fff"/></svg>`;
 
   const html = {
     krn: `<div class="t-big">🔊</div><div class="t-sub">„dreiundvierzig plus siebzehn …“</div>`,

@@ -66,10 +66,10 @@
       let timer = null, locked = false, to = null;
       root.innerHTML = `
         <div class="m-hud"><div class="m-box"><b id="t">${U.fmtTime(duration)}</b><span>Zeit</span></div>
-        <div class="m-box"><b id="c" class="good">0</b><span>Richtig</span></div><div class="m-box"><b id="w" class="bad">0</b><span>Falsch</span></div></div>
+        <div class="m-box"><b id="c">0</b><span>Beantwortet</span></div></div>
         <div class="m-bar" id="bar"><i></i></div>
         <div class="m-center"><div class="qtext" id="q" style="min-height:1.2em"></div><div class="wfgbox" id="fig"></div>
-        <div class="m-opts" id="opts" style="max-width:560px;margin-left:auto;margin-right:auto"></div><div class="m-hint">Anklicken oder Tasten 1–4 (von links nach rechts)</div></div>`;
+        <div class="m-opts wfgopts" id="opts" style="max-width:560px;margin-left:auto;margin-right:auto"></div><div class="m-hint">Anklicken oder Tasten 1–4 (von links nach rechts)</div></div>`;
       const $ = (s) => root.querySelector(s);
       const endAt = performance.now() + duration * 1000;
       function next() {
@@ -83,11 +83,10 @@
         if (locked) return; locked = true;
         const btns = root.querySelectorAll('.m-opt'), ok = st.task.opts[i] === st.task.ans;
         st.times.push((performance.now() - st.t0) / 1000);
-        btns[i].classList.add(ok ? 'right' : 'wrong');
-        if (!ok) btns[st.task.opts.indexOf(st.task.ans)].classList.add('right');
+        btns[i].classList.add('picked');
         ok ? st.correct++ : st.wrong++;
-        $('#c').textContent = st.correct; $('#w').textContent = st.wrong;
-        to = setTimeout(next, ok ? 200 : 1100);
+        $('#c').textContent = st.correct + st.wrong;
+        to = setTimeout(next, 200);
       }
       const onClick = (e) => { const b = e.target.closest('.m-opt'); if (b) choose(Number(b.dataset.i)); };
       const onKey = (e) => { const n = Number(e.key); if (n >= 1 && n <= 4) choose(n - 1); };

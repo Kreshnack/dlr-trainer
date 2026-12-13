@@ -117,4 +117,13 @@
 /* Kurvenzählen */
 .wfgbox { margin: 4px auto; max-width: 400px; background: rgba(255,255,255,.04); border-radius: 12px; padding: 8px; }
 .wfg { display: block; width: 100%; }
-#opts.m-opts{display:grid;grid-template-columns:repeat(4,1fr)}
+
+.m-opt.picked, .cubebtn.picked { background: rgba(255,255,255,.22); border-color: rgba(255,255,255,.7); }
+.mbtn.picked { filter: brightness(1.25); }
+/* Lange Antworten dürfen umbrechen und nie über den Rand laufen (Handy) */
+.m-opt { min-width: 0; max-width: 100%; }
+.m-opt > span:not(.k) { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+.qopts { width: 100%; box-sizing: border-box; }
+@media (max-width: 640px) { .qopts { grid-template-columns: minmax(0, 1fr); } .qopts .m-opt { padding: 12px 10px; } .qtext { margin-top: 14px; } }
+
+.wfgopts { grid-template-columns: repeat(4, 1fr); }

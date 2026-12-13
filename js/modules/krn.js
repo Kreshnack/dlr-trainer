@@ -44,7 +44,7 @@
       let timer = null, cancel = null, over = false, t0 = 0, fallback = false;
       root.innerHTML = `
         <div class="m-hud"><div class="m-box"><b id="n">1 / ${N}</b><span>Aufgabe</span></div><div class="m-box"><b id="t">–</b><span>Sekunden</span></div>
-        <div class="m-box"><b id="c" class="good">0</b><span>Richtig</span></div><div class="m-box"><b id="w" class="bad">0</b><span>Falsch</span></div></div>
+        <div class="m-box"><b id="c">0</b><span>Beantwortet</span></div></div>
         <div class="m-bar" id="bar"><i></i></div>
         <div class="m-center"><div class="m-q" id="q" style="font-size:2.2rem">🔊</div><div class="m-ctx" id="ctx">Hör gut zu …</div>
         <form class="m-answer" id="form" autocomplete="off"><input id="ans" type="text" inputmode="numeric" aria-label="Deine Antwort" autocomplete="off" disabled><button class="mbtn" type="submit">OK</button></form>
@@ -79,7 +79,7 @@
         const raw = input.value.trim().replace(',', '.'), val = raw === '' ? null : Number(raw);
         if (val !== null && val === st.task.ans) st.correct++;
         else { st.wrong++; st.mistakes.push({ q: st.task.shown, given: raw === '' ? '–' : raw, right: st.task.ans }); }
-        $('#c').textContent = st.correct; $('#w').textContent = st.wrong;
+        $('#c').textContent = st.correct + st.wrong;
         input.disabled = true; st.i++;
         setTimeout(next, 700);
       }

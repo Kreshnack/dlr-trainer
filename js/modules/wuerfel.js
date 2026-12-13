@@ -3,18 +3,20 @@
 (() => {
   const { rnd, pick, shuffle } = U;
 
-  /* ---- sechs drehsymmetrische Symbole (je 40×40) ---- */
-  const COL = ['#f2a900', '#5cc8ff', '#4fe0a0', '#ff7a73', '#ffffff', '#c8a2ff'];
-  const SYM = [
-    (c) => `<circle cx="20" cy="20" r="9" fill="${c}"/>`,
-    (c) => `<circle cx="20" cy="20" r="10" fill="none" stroke="${c}" stroke-width="4"/>`,
-    (c) => `<path d="M20 7v26M7 20h26" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`,
-    (c) => `<path d="M9 9l22 22M31 9L9 31" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`,
-    (c) => `<rect x="11" y="11" width="18" height="18" fill="${c}"/>`,
-    (c) => `<rect x="9" y="9" width="22" height="22" fill="none" stroke="${c}" stroke-width="4"/>`
-  ];
-  const symG = (i) => SYM[i](COL[i]);
-
+  /* ---- Seiten tragen 1 bis 6 Punkte. Die Lage der Punkte ist bei jeder Darstellung anders; entscheidend ist nur die Anzahl. ---- */
+  /* Punktlagen in einer 40×40-Fläche; proj rechnet auf Bildschirmmaße um, damit sich Punkte auch in der Schrägansicht nicht berühren. */
+  const dotPts = (n, proj, minD) => {
+    for (let k = 0; k < 12; k++) {
+      const pts = [];
+      for (let tries = 0; tries < 600 && pts.length < n; tries++) {
+        const x = 7 + Math.random() * 26, y = 7 + Math.random() * 26, P = proj(x, y);
+        if (pts.every(q => Math.hypot(q.P[0] - P[0], q.P[1] - P[1]) >= minD)) pts.push({ x, y, P });
+      }
+      if (pts.length === n) return pts;
+      minD *= 0.93;
+    }
+    return [];
+  };
   /* ---- die elf Würfelnetze als [Zeile, Spalte] ---- */
   const NETS = [];
   for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) NETS.push([[0, a], [1, 0], [1, 1], [1, 2], [1, 3], [2, b]]);
@@ -117,14 +119,14 @@
   /* ---- Zeichnen ---- */
   function netSvg(task) {
     const rows = Math.max(...task.cells.map(c => c[0])) + 1, cols = Math.max(...task.cells.map(c => c[1])) + 1, s = 46, pad = 4;
-    const g = task.cells.map(([r, c], i) => `<g transform="translate(${pad + c * s},${pad + r * s}) scale(${s / 40})"><rect width="40" height="40" fill="#1b3552" stroke="#7f98b5" stroke-width="1"/>${symG(task.perm[i])}</g>`).join('');
+    const g = task.cells.map(([r, c], i) => `<g transform="translate(${pad + c * s},${pad + r * s}) scale(${s / 40})"><rect width="40" height="40" fill="#1b3552" stroke="#7f98b5" stroke-width="1"/>${dotPts(task.perm[i] + 1, (x, y) => [x, y], 11).map(d => `<circle cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="4.2" fill="#fff"/>`).join('')}</g>`).join('');
     return `<svg class="net" viewBox="0 0 ${cols * s + pad * 2} ${rows * s + pad * 2}" style="max-width:${cols * s * 1.25}px" aria-label="Würfelnetz">${g}</svg>`;
   }
   function cubeSvg(t) {
     const s = 52, h = 0.866 * s;
     const face = (P0, A, B, sym, fill) => {
       const pts = [P0, [P0[0] + A[0], P0[1] + A[1]], [P0[0] + A[0] + B[0], P0[1] + A[1] + B[1]], [P0[0] + B[0], P0[1] + B[1]]].map(p => p.map(v => v.toFixed(1)).join(',')).join(' ');
-      return `<polygon points="${pts}" fill="${fill}" stroke="#08111c" stroke-width="2" stroke-linejoin="round"/><g transform="matrix(${A[0] / 40} ${A[1] / 40} ${B[0] / 40} ${B[1] / 40} ${P0[0]} ${P0[1]})">${symG(sym)}</g>`;
+      return `<polygon points="${pts}" fill="${fill}" stroke="#08111c" stroke-width="2" stroke-linejoin="round"/>${dotPts(sym + 1, (x, y) => [P0[0] + A[0] * x / 40 + B[0] * y / 40, P0[1] + A[1] * x / 40 + B[1] * y / 40], 9).map(d => `<circle cx="${d.P[0].toFixed(1)}" cy="${d.P[1].toFixed(1)}" r="3.3" fill="#fff"/>`).join('')}`;
     };
     return `<svg viewBox="-62 -62 124 124" class="cube" aria-hidden="true">
       ${face([-h, -s / 2], [h, -s / 2], [h, s / 2], t[0], '#2d5380')}
@@ -140,12 +142,12 @@
     _fold: fold, _nets: NETS, _make: makeTask, _rot: ROT,
     blurb: 'Räumliches Vorstellungsvermögen: Ein Würfelnetz im Kopf zusammenfalten und den passenden Würfel erkennen.',
     rules: [
-      'Links siehst du ein ausgebreitetes Würfelnetz mit sechs Symbolen. Die Symbole sind außen auf dem Würfel.',
+      'Links siehst du ein ausgebreitetes Würfelnetz mit sechs Seiten, die 1 bis 6 Punkte tragen. Die Punkte sind außen auf dem Würfel. Ihre Lage ist beliebig, nur die Anzahl zählt.',
       'Stell dir vor, du faltest das Netz zu einem Würfel.',
       'Wähle den Würfel, der aus diesem Netz entstehen kann. Der Würfel darf dabei beliebig gedreht sein.',
       'Es sind jeweils drei sichtbare Seiten gezeigt: oben, links und rechts.'
     ],
-    tip: 'Suche zuerst Symbole, die im Netz gegenüberliegen (durch eine Zelle getrennt in einer Reihe). Die können nie zusammen sichtbar sein. Dann prüfst du, welche Symbole an einer Ecke zusammenstoßen und in welcher Reihenfolge.',
+    tip: 'Suche zuerst Seiten, die im Netz gegenüberliegen (durch eine Zelle getrennt in einer Reihe). Die können nie zusammen sichtbar sein. Dann prüfst du, welche Seiten an einer Ecke zusammenstoßen und in welcher Reihenfolge. Die Lage der Punkte spielt keine Rolle, nur ihre Anzahl.',
     test: { level: 'schwer', duration: 240 },
 
     run(root, cfg, done) {
@@ -154,7 +156,7 @@
       let timer = null, locked = false, to = null;
       root.innerHTML = `
         <div class="m-hud"><div class="m-box"><b id="t">${U.fmtTime(duration)}</b><span>Zeit</span></div>
-        <div class="m-box"><b id="c" class="good">0</b><span>Richtig</span></div><div class="m-box"><b id="w" class="bad">0</b><span>Falsch</span></div></div>
+        <div class="m-box"><b id="c">0</b><span>Beantwortet</span></div></div>
         <div class="m-bar" id="bar"><i></i></div>
         <div class="m-center"><div class="m-ctx">Welcher Würfel lässt sich aus diesem Netz falten?</div>
         <div class="netbox" id="net"></div><div class="cubes" id="opts"></div><div class="m-hint">Tasten 1–4 oder anklicken</div></div>`;
@@ -171,11 +173,10 @@
         if (locked) return; locked = true;
         const btns = root.querySelectorAll('.cubebtn'), ok = i === st.task.answer;
         st.times.push((performance.now() - st.t0) / 1000);
-        btns[i].classList.add(ok ? 'right' : 'wrong');
-        if (!ok) btns[st.task.answer].classList.add('right');
+        btns[i].classList.add('picked');
         ok ? st.correct++ : st.wrong++;
-        $('#c').textContent = st.correct; $('#w').textContent = st.wrong;
-        to = setTimeout(next, ok ? 200 : 900);
+        $('#c').textContent = st.correct + st.wrong;
+        to = setTimeout(next, 200);
       }
       const onClick = (e) => { const b = e.target.closest('.cubebtn'); if (b) choose(Number(b.dataset.i)); };
       const onKey = (e) => { const n = Number(e.key); if (n >= 1 && n <= 4) choose(n - 1); };

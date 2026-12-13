@@ -45,8 +45,8 @@
       function respond() {
         if (st.i < 0 || st.responded || !letter.textContent) return;
         st.responded = true;
-        if (isTarget(st.i)) { st.hits++; btn.classList.add('ok'); } else { st.fa++; btn.classList.add('no'); }
-        setTimeout(() => btn.classList.remove('ok', 'no'), 250);
+        if (isTarget(st.i)) st.hits++; else st.fa++;
+        btn.classList.add('picked'); setTimeout(() => btn.classList.remove('picked'), 150);
       }
       const onKey = (e) => { if (e.code === 'Space') { e.preventDefault(); respond(); } };
       document.addEventListener('keydown', onKey);
