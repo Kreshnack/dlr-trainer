@@ -18,7 +18,7 @@
   const ALARM_TIMEOUT = 4000;
 
   Modules.register({
-    id: 'multitask', group: 'psychomotorik', title: 'Multitasking', testMinutes: 3,
+    id: 'multitask', group: 'instrumente', title: 'Instrumentenkoordination', testMinutes: 3,
     blurb: 'Mehrfachbelastung wie im Cockpit: Ziel verfolgen, Instrumente überwachen und Zahlen hören, alles gleichzeitig.',
     rules: [
       'Links: Halte das Fadenkreuz mit der Maus im beweglichen Ring.',

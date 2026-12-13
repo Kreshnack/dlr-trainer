@@ -114,15 +114,13 @@ const Store = (() => {
 
 /* ---------- Module ---------- */
 const GROUPS = [
-  { id: 'rechnen', title: 'Rechnen & Logik' },
-  { id: 'gedaechtnis', title: 'Gedächtnis' },
-  { id: 'konzentration', title: 'Konzentration' },
+  { id: 'zahlen', title: 'Zahlen & Gedächtnis' },
+  { id: 'aufmerksamkeit', title: 'Aufmerksamkeit' },
   { id: 'raum', title: 'Raumvorstellung' },
-  { id: 'instrumente', title: 'Instrumente' },
-  { id: 'psychomotorik', title: 'Psychomotorik & Multitasking' },
-  { id: 'wissen', title: 'Wissen & Sprache' }
+  { id: 'instrumente', title: 'Instrumente & Koordination' },
+  { id: 'wissen', title: 'Technik & Sprache' }
 ];
-const TEST_ORDER = ['rechnen', 'logik', 'merken', 'nback', 'gerade', 'bourdon', 'wuerfel', 'rotation', 'wfg', 'instrumente', 'panel', 'tracking', 'multitask', 'physik', 'englisch'];
+const TEST_ORDER = ['krn', 'rms', 'nback', 'skt', 'wuerfel', 'wfg', 'panel', 'multitask', 'physik', 'englisch'];
 
 const Modules = {
   list: [],
@@ -134,18 +132,13 @@ const Modules = {
 
 /* ---------- Symbole ---------- */
 const ICONS = {
-  rechnen: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h1M12 12h1M16 12h0M8 16h1M12 16h1M16 16h0"/>',
-  logik: '<path d="M3 18l5-7 4 3 6-9"/><path d="M3 21h18"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="14" r="1"/><circle cx="18" cy="5" r="1"/>',
-  merken: '<circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/>',
+  krn: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h1M12 12h1M8 16h1M12 16h1"/>',
+  rms: '<path d="M4 9v6M8 6v12M12 3v18M16 7v10M20 10v4"/>',
+  skt: '<path d="M12 4l8 14H4z"/><circle cx="12" cy="14" r="1.2"/>',
   nback: '<path d="M9 6L4 11l5 5"/><path d="M4 11h10a5 5 0 010 10h-3"/>',
-  gerade: '<path d="M3 12h4l2-6 4 12 2-6h6"/>',
-  bourdon: '<circle cx="6" cy="6" r="1.5"/><circle cx="12" cy="6" r="1.5"/><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/><circle cx="12" cy="18" r="1.5"/><circle cx="18" cy="18" r="1.5"/>',
   wuerfel: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
   wfg: '<path d="M4 20V13h6V6h5V3"/><path d="M15 3l3 3-3 3"/><circle cx="4" cy="20" r="1.6"/>',
   panel: '<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><path d="M7 9l1.5-2.5M17 9l-1.5-2.5"/>',
-  rotation: '<path d="M20 12a8 8 0 11-2.7-6"/><path d="M20 4v5h-5"/>',
-  instrumente: '<circle cx="12" cy="12" r="9"/><path d="M12 12l4-5"/><path d="M12 3.5v2M20.5 12h-2M12 20.5v-2M3.5 12h2"/>',
-  tracking: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
   multitask: '<rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1"/><rect x="3" y="13" width="18" height="7" rx="1"/>',
   physik: '<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>',
   englisch: '<path d="M4 5h16v11H9l-5 4V5z"/><path d="M8 9h8M8 12h5"/>'
@@ -175,6 +168,21 @@ const Sound = {
       speechSynthesis.speak(u);
       return true;
     } catch (e) { return false; }
+  },
+  /* Spricht text und ruft cb auf, wenn fertig (oder nach spätestens maxMs). Gibt Abbruchfunktion zurück. cb(false) wenn keine Sprache möglich. */
+  sayThen(text, rate, cb, maxMs = 15000) {
+    let fin = false, tm = null;
+    const end = (ok) => { if (fin) return; fin = true; clearTimeout(tm); cb(ok); };
+    if (!this.speechOk) { setTimeout(() => end(false), 0); return () => { fin = true; }; }
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'de-DE'; u.rate = rate || 1; u.volume = 1;
+      u.onend = () => end(true); u.onerror = () => end(false);
+      tm = setTimeout(() => end(true), maxMs);
+      speechSynthesis.speak(u);
+    } catch (e) { setTimeout(() => end(false), 0); }
+    return () => { fin = true; clearTimeout(tm); try { speechSynthesis.cancel(); } catch (e) { /* ignorieren */ } };
   },
   stop() { try { if (this.speechOk) speechSynthesis.cancel(); } catch (e) { /* ignorieren */ } }
 };

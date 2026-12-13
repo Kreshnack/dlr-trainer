@@ -15,7 +15,7 @@
   const CAP = { 1: 75, 2: 100, 3: 100 };
 
   Modules.register({
-    id: 'nback', group: 'gedaechtnis', title: 'N-Back', testMinutes: 2,
+    id: 'nback', group: 'zahlen', title: 'N-Back', testMinutes: 2,
     blurb: 'Arbeitsgedächtnis unter Dauerbelastung: Ein Buchstabe nach dem anderen erscheint, du meldest Wiederholungen.',
     rules: [
       'Es erscheint nacheinander jeweils ein Buchstabe.',

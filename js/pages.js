@@ -54,19 +54,19 @@ function pageHome() {
   const mods = Modules.inTestOrder();
   const totalMin = Math.round((mods.reduce((a, m) => a + m.testMinutes, 0) + 10) / 5) * 5;
   const FEAT = [
-    ['Auf jedem Gerät', 'Am PC, Tablet oder Handy. Nur Tracking und Multitasking gehen mit Maus oder Finger am besten.', '<rect x="3" y="4" width="14" height="10" rx="1.5"/><path d="M7 18h6M10 14v4"/><rect x="16" y="9" width="5" height="9" rx="1.2"/>'],
+    ['Auf jedem Gerät', 'Am PC, Tablet oder Handy. Nur die Instrumentenkoordination geht mit Maus am besten.', '<rect x="3" y="4" width="14" height="10" rx="1.5"/><path d="M7 18h6M10 14v4"/><rect x="16" y="9" width="5" height="9" rx="1.2"/>'],
     ['Neue Aufgaben jede Runde', 'Was du schon gesehen hast, kommt nicht noch einmal vor. So übst du, statt auswendig zu lernen.', '<path d="M20 12a8 8 0 11-2.7-6M20 4v5h-5"/>'],
     ['Ohne Konto', 'Du brauchst keine Anmeldung. Deine Ergebnisse bleiben nur in deinem Browser.', '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/>'],
     ['Auswertung mit Tipps', 'Nach jeder Runde siehst du Note, Fehler und einen Tipp, was du besser machen kannst.', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
     ['Kompletter Testmodus', `Alle Module hintereinander, ohne Zwischenergebnisse, etwa ${totalMin} Minuten mit Pause.`, '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/>'],
-    ['Echte Aufgabentypen', 'Kopfrechnen, Merkfähigkeit, Konzentration, Raumvorstellung, Instrumente, Tracking und Multitasking.', '<path d="M4 6h16M4 12h16M4 18h10"/>']
+    ['Echte Aufgabentypen', 'Zeigerinstrumente, Kopfrechnen, Zahlengedächtnis, Dreieckstest, Würfel, Kurvenzählen, Instrumentenkoordination, Technik und Englisch.', '<path d="M4 6h16M4 12h16M4 18h10"/>']
   ];
   const FAQ = [
     ['Sind das die echten Aufgaben des DLR?', 'Nein. Die echten Testaufgaben sind nicht öffentlich. Hier übst du die bekannten Aufgabentypen mit eigenen, selbst erstellten Aufgaben. Das ersetzt keine offizielle Vorbereitung.'],
     ['Muss ich mich anmelden?', 'Nein. Es gibt kein Konto. Deine Ergebnisse werden nur im Browser auf deinem Gerät gespeichert und nirgends hochgeladen.'],
     ['Wie streng wird bewertet?', 'Bewusst streng. Jedes Modul bekommt Punkte von 0 bis 100 und daraus eine Note von A bis F. Falsche Antworten kosten Punkte, und die Aufgaben sind so schwer wie im Test. Eine Gesamtnote im kompletten Test zählt auch deine schwächsten Module stärker. Bei einigen Fluggesellschaften reicht in den Kernbereichen nur A oder B.'],
     ['Wiederholen sich die Aufgaben?', 'Zufällig erzeugte Aufgaben werden mit einer Liste der schon gesehenen abgeglichen. Fragen in Physik und Englisch kommen erst wieder, wenn alle einmal dran waren.'],
-    ['Funktioniert das am Handy?', 'Ja. Rechnen, Quiz und Würfelnetze laufen gut am Handy. Tracking und Multitasking gehen am besten mit einer Maus. Für den Ton im Multitasking sind Kopfhörer sinnvoll.'],
+    ['Funktioniert das am Handy?', 'Ja. Die meisten Module laufen gut am Handy. Die Instrumentenkoordination geht am besten mit einer Maus. Für Kopfrechnen, Zahlengedächtnis und die Instrumentenkoordination brauchst du Ton, am besten mit Kopfhörern.'],
     ['Wie lange dauert der komplette Test?', `Etwa ${totalMin} Minuten mit Erklärungen und einer kurzen Pause in der Mitte. Du kannst jederzeit abbrechen.`]
   ];
   App.root.innerHTML = `
@@ -362,8 +362,8 @@ function pageComplete() {
     const grade = Grade.of(avg);
     // Orientierung an den Mindestanforderungen von Flugschulen (zum Beispiel EFA): in den Kernbereichen A oder B
     const SECT = [
-      { name: 'Denkfähigkeit', info: 'Rechnen, Logik, Gedächtnis, Konzentration, Raumvorstellung, Instrumente, Technik', ids: ['rechnen', 'logik', 'merken', 'nback', 'gerade', 'bourdon', 'wuerfel', 'rotation', 'instrumente', 'physik'] },
-      { name: 'Praxis im Cockpit', info: 'Englisch, Tracking, Multitasking', ids: ['englisch', 'tracking', 'multitask'] }
+      { name: 'Denkfähigkeit', info: 'Kopfrechnen, Zahlengedächtnis, N-Back, Dreieckstest, Würfel, Kurvenzählen, Zeigerinstrumente, Technik', ids: ['krn', 'rms', 'nback', 'skt', 'wuerfel', 'wfg', 'panel', 'physik'] },
+      { name: 'Praxis im Cockpit', info: 'Englisch, Instrumentenkoordination', ids: ['englisch', 'multitask'] }
     ].map(sec => { const sc = mean(results.filter(r => sec.ids.includes(r.mod)).map(r => r.score)); return Object.assign(sec, { score: sc, grade: Grade.of(sc), ok: ['A', 'B'].includes(Grade.of(sc)) }); });
     const passed = SECT.every(s => s.ok);
     Store.add({ t: Date.now(), mod: '__test', mode: 'komplett', score: Math.round(avg * 10) / 10, grade, parts: results.map(r => ({ mod: r.mod, score: Math.round(r.score), grade: r.grade })) });

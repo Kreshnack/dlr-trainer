@@ -12,19 +12,24 @@ Alle Aufgaben sind **selbst erstellt** und im Stil der bekannten Testbereiche ge
 
 ## Module
 
-| Gruppe | Modul |
+Es gibt nur Aufgaben, die laut Bewerberberichten im echten Test vorkommen (inoffiziell, nicht vom DLR bestätigt):
+
+| DLR-Testart | Modul |
 |---|---|
-| Rechnen & Logik | Kopfrechnen · Zahlenreihen & Logik |
-| Gedächtnis | Merkfähigkeit (Zahlenfolgen vor-/rückwärts) · N-Back |
-| Konzentration | Gerade/Ungerade · Bourdon |
-| Raumvorstellung | Würfelnetze · Figuren drehen |
-| Instrumente | Instrumente lesen (Höhenmesser, Fahrtmesser, Kurskreisel, Steigrate, Rechnen mit Werten) |
-| Psychomotorik | Tracking · Multitasking (Tracking + Instrumente + Audio) |
-| Wissen & Sprache | Physik & Technik (111 Fragen) · Englisch (110 Fragen) |
+| KRN Kopfrechnen | Kopfrechnen (vorgelesen, Ergebnis eintippen) |
+| RMS Zahlengedächtnis | Zahlengedächtnis (Ziffern hören, rückwärts nennen) |
+| VMC visuelles N-Back | N-Back |
+| SKT Dreieckstest | Dreieckstest (Regeln wechseln) |
+| PPT Würfelklappen | Würfelnetze |
+| WFG Kurvenzählen | Kurvenzählen |
+| OWT Zeigerinstrumente | Instrumenten-Panel |
+| MIC Instrumentenkoordination | Instrumentenkoordination (Tracking + Instrumente + Audio) |
+| TVT Technik/Physik | Physik & Technik (111 Fragen) |
+| ENS Englisch | Englisch (110 Fragen) |
 
 ## Keine Wiederholungen
 
-- Zufällig erzeugte Aufgaben (Rechnen, Zahlenreihen, Würfelnetze, Figuren, Zahlenfolgen) werden mit einer „schon gesehen“-Liste abgeglichen.
+- Zufällig erzeugte Aufgaben (Kopfrechnen, Zahlengedächtnis, Würfelnetze, Kurvenzählen, Instrumenten-Panel) werden mit einer „schon gesehen“-Liste abgeglichen.
 - Quizfragen kommen erst wieder, wenn alle Fragen der Liste einmal dran waren.
 
 ## Würfelnetze
