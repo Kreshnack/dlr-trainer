@@ -52,4 +52,4 @@ Ergebnisse und die Liste gesehener Aufgaben liegen im `localStorage` des Browser
 - `js/modules/*.js` – ein Modul pro Datei
 - `js/data/*.js` – Fragenlisten für Physik und Englisch
 - `img/` – Fotos (Cockpit: StockSnap, Flughafen: Pixabay, jeweils freie Lizenz)
-- `fonts/` – Barlow (SIL Open Font License)
+- `fonts/` – IBM Plex Sans (SIL Open Font License)
