@@ -62,9 +62,9 @@ const Tracker = {
       ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.stroke();
       if (!s.started) {
         ctx.fillStyle = 'rgba(7,15,25,.72)'; ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = '#fff'; ctx.font = '600 20px Inter, system-ui, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#fff'; ctx.font = '600 20px Barlow, system-ui, sans-serif'; ctx.textAlign = 'center';
         ctx.fillText('Bewege den Zeiger in das Feld, um zu starten', W / 2, H / 2 - 4);
-        ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.font = '15px Inter, system-ui, sans-serif';
+        ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.font = '15px Barlow, system-ui, sans-serif';
         ctx.fillText('Halte das Fadenkreuz im beweglichen Ring', W / 2, H / 2 + 24);
       }
     }
