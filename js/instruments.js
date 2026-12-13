@@ -103,5 +103,22 @@ const Instr = (() => {
       : `<circle cx="110" cy="110" r="106" fill="${bg}" stroke="#3a5069" stroke-width="4"/>`;
     return `<svg viewBox="0 0 220 220" class="inst" role="img" aria-label="Zeigerinstrument">${frame}${s}<circle cx="110" cy="110" r="7" fill="${fg}"/></svg>`;
   }
-  return { altimeter, asi, heading, compass, vsi, thrust, dial };
+  /* Uhr des Wahrnehmungstests: 8 Positionen (1–8) im Uhrzeigersinn, Position 1 liegt bei Winkel start (Grad von oben).
+     Nur einige Positionen sind beschriftet. Form rund oder eckig, Zifferblatt dunkel oder hell. */
+  function owtClock(o) {
+    const light = o.face === 'light', fg = light ? '#16222f' : '#e8f1fb', bg = light ? '#f2f5f8' : '#0b141f';
+    let s = o.shape === 'square'
+      ? `<rect x="5" y="5" width="90" height="90" rx="9" fill="${bg}" stroke="#3a5069" stroke-width="3"/>`
+      : `<circle cx="50" cy="50" r="46" fill="${bg}" stroke="#3a5069" stroke-width="3"/>`;
+    const q = (a, r) => [50 + r * Math.sin(a * Math.PI / 180), 50 - r * Math.cos(a * Math.PI / 180)];
+    for (let p = 1; p <= 8; p++) {
+      const a = o.start + (p - 1) * 45, t1 = q(a, 36), t2 = q(a, 42);
+      s += `<line x1="${t1[0].toFixed(1)}" y1="${t1[1].toFixed(1)}" x2="${t2[0].toFixed(1)}" y2="${t2[1].toFixed(1)}" stroke="${fg}" stroke-width="2.4" stroke-linecap="round"/>`;
+      if (o.labels.has(p)) { const l = q(a, 27); s += `<text x="${l[0].toFixed(1)}" y="${l[1].toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="700" fill="${fg}">${p}</text>`; }
+    }
+    const h = q(o.start + (o.pos - 1) * 45, 33);
+    s += `<line x1="50" y1="50" x2="${h[0].toFixed(1)}" y2="${h[1].toFixed(1)}" stroke="#f2a900" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="50" r="3.5" fill="${fg}"/>`;
+    return `<svg viewBox="0 0 100 100" class="inst" role="img" aria-label="Uhr">${s}</svg>`;
+  }
+  return { altimeter, owtClock, asi, heading, compass, vsi, thrust, dial };
 })();

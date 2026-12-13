@@ -135,68 +135,42 @@
       ${face([0, 0], [h, -s / 2], [0, s], t[2], '#162c47')}</svg>`;
   }
 
-  const PACE = { leicht: 18, mittel: 25, schwer: 22 };
-  const CAP = { leicht: 75, mittel: 100, schwer: 100 };
+  const N_TASKS = 12, READ_MS = 5000, LIMIT = 10000;   // 12 Netze, je 5 Sekunden Netz ansehen, danach 10 Sekunden zum Antworten
 
   Modules.register({
-    id: 'wuerfel', group: 'raum', title: 'Würfelnetze', testMinutes: 4,
+    id: 'wuerfel', group: 'raum', title: 'Würfelnetze', testMinutes: 3,
     _fold: fold, _nets: NETS, _make: makeTask, _rot: ROT, _net: (t) => netSvg(t), _cube: (o, t) => cubeSvg(o, t.pat),
     blurb: 'Räumliches Vorstellungsvermögen: Ein Würfelnetz im Kopf zusammenfalten und den passenden Würfel erkennen.',
     rules: [
-      'Links siehst du ein ausgebreitetes Würfelnetz mit sechs Seiten, die 1 bis 6 Punkte tragen. Die Punkte sind außen auf dem Würfel. Sie sind auf jeder Seite unregelmäßig verteilt, auf dem Netz und auf den Würfeln siehst du aber dieselbe Verteilung. Entscheidend ist die Anzahl.',
-      'Stell dir vor, du faltest das Netz zu einem Würfel.',
-      'Wähle den Würfel, der aus diesem Netz entstehen kann. Der Würfel darf dabei beliebig gedreht sein.',
+      'Du siehst ein ausgebreitetes Würfelnetz mit sechs Seiten, die 1 bis 6 Punkte tragen. Die Punkte sind außen auf dem Würfel. Sie sind auf jeder Seite unregelmäßig verteilt, auf dem Netz und auf den Würfeln siehst du aber dieselbe Verteilung. Entscheidend ist die Anzahl.',
+      'Das Netz ist immer genau 5 Sekunden zu sehen, danach verschwindet es. Stell dir vor, du faltest es zu einem Würfel.',
+      'Danach erscheinen vier Würfel. Wähle den, der aus dem Netz entstehen kann (er darf beliebig gedreht sein). Du hast dafür 10 Sekunden, es sind 12 Netze.',
       'Es sind jeweils drei sichtbare Seiten gezeigt: oben, links und rechts.'
     ],
     tip: 'Suche zuerst Seiten, die im Netz gegenüberliegen (durch eine Zelle getrennt in einer Reihe). Die können nie zusammen sichtbar sein. Dann prüfst du, welche Seiten an einer Ecke zusammenstoßen und in welcher Reihenfolge. Erkenne die Seiten an der Anzahl der Punkte und an ihrer Verteilung.',
-    test: { level: 'schwer', duration: 240 },
+    test: { level: 'schwer' },
 
     run(root, cfg, done) {
-      const level = cfg.level || 'mittel', duration = cfg.duration || 180;
-      const st = { correct: 0, wrong: 0, task: null, t0: 0, times: [] };
-      let timer = null, locked = false, to = null;
-      root.innerHTML = `
-        <div class="m-hud"><div class="m-box"><b id="t">${U.fmtTime(duration)}</b><span>Zeit</span></div>
-        <div class="m-box"><b id="c">0</b><span>Beantwortet</span></div></div>
-        <div class="m-bar" id="bar"><i></i></div>
-        <div class="m-center"><div class="m-ctx">Welcher Würfel lässt sich aus diesem Netz falten?</div>
-        <div class="netbox" id="net"></div><div class="cubes" id="opts"></div><div class="m-hint">Tasten 1–4 oder anklicken</div></div>`;
-      const $ = (s) => root.querySelector(s);
-      const endAt = performance.now() + duration * 1000;
-
-      function next() {
-        st.task = Store.fresh('wuerfel', () => makeTask(level), t => t.cells.map(c => c.join('')).join('|') + ':' + t.perm.join(''));
-        $('#net').innerHTML = netSvg(st.task);
-        $('#opts').innerHTML = st.task.options.map((o, i) => `<button class="cubebtn" type="button" data-i="${i}"><span class="k">${i + 1}</span>${cubeSvg(o.t, st.task.pat)}</button>`).join('');
-        st.t0 = performance.now(); locked = false;
-      }
-      function choose(i) {
-        if (locked) return; locked = true;
-        const btns = root.querySelectorAll('.cubebtn'), ok = i === st.task.answer;
-        st.times.push((performance.now() - st.t0) / 1000);
-        btns[i].classList.add('picked');
-        ok ? st.correct++ : st.wrong++;
-        $('#c').textContent = st.correct + st.wrong;
-        to = setTimeout(next, 200);
-      }
-      const onClick = (e) => { const b = e.target.closest('.cubebtn'); if (b) choose(Number(b.dataset.i)); };
-      const onKey = (e) => { const n = Number(e.key); if (n >= 1 && n <= 4) choose(n - 1); };
-      root.addEventListener('click', onClick); document.addEventListener('keydown', onKey);
-      function cleanup() { clearInterval(timer); clearTimeout(to); document.removeEventListener('keydown', onKey); root.removeEventListener('click', onClick); }
-      timer = setInterval(() => {
-        const left = Math.max(0, endAt - performance.now());
-        $('#t').textContent = U.fmtTime(left / 1000);
-        $('#bar').firstElementChild.style.width = (left / (duration * 1000) * 100) + '%';
-        $('#bar').classList.toggle('low', left < 15000);
-        if (left <= 0) {
-          cleanup();
-          const total = st.correct + st.wrong, avg = st.times.length ? st.times.reduce((a, b) => a + b, 0) / st.times.length : 0;
-          const score = Math.min(CAP[level], Math.max(0, st.correct - st.wrong * 1) / (duration / PACE[level]) * 100);
-          done({ score, stats: [{ label: 'Richtig', value: st.correct }, { label: 'Falsch', value: st.wrong }, { label: 'Genauigkeit', value: (total ? Math.round(st.correct / total * 100) : 0) + ' %' }, { label: 'Ø pro Aufgabe', value: U.fmtNum(avg) + ' s' }] });
+      const level = cfg.level || 'schwer';
+      return Runner.mc(root, {
+        n: N_TASKS, limit: LIMIT, read: { ms: READ_MS },
+        layout: `<div class="m-ctx" id="ctx"></div><div class="netbox" id="net"></div><div class="cubes" id="opts" style="visibility:hidden"></div><div class="m-hint" id="hint"></div>`,
+        make: () => Store.fresh('wuerfel', () => makeTask(level), t => t.cells.map(c => c.join('')).join('|') + ':' + t.perm.join('')),
+        show(t, $) {
+          $('#ctx').textContent = 'Präge dir das Netz ein: Es verschwindet gleich.';
+          $('#net').innerHTML = netSvg(t); $('#net').style.visibility = 'visible';
+          $('#opts').innerHTML = t.options.map((o, i) => `<button class="cubebtn" type="button" data-i="${i}"><span class="k">${i + 1}</span>${cubeSvg(o.t, t.pat)}</button>`).join('');
+          $('#opts').style.visibility = 'hidden'; $('#hint').textContent = '';
+        },
+        read: { ms: READ_MS, leave(t, $) { $('#net').style.visibility = 'hidden'; } },
+        open(t, $) { $('#ctx').textContent = 'Welcher Würfel lässt sich aus dem Netz falten?'; $('#opts').style.visibility = 'visible'; $('#hint').textContent = 'Tasten 1–4 oder anklicken'; },
+        pick: (el) => { const b = el.closest('.cubebtn'); return b ? Number(b.dataset.i) : -1; },
+        isRight: (t, i) => i === t.answer,
+        mark: (i, r) => r.querySelectorAll('.cubebtn')[i].classList.add('picked'),
+        finish(res, s) {
+          return { score: Math.min(100, Runner.score(s.c, s.w, s.n, 4)), stats: Runner.stats(s) };
         }
-      }, 100);
-      next();
-      return cleanup;
+      }, done);
     }
   });
 })();

@@ -59,7 +59,7 @@ function pageHome() {
     ['Ohne Konto', 'Du brauchst keine Anmeldung. Deine Ergebnisse bleiben nur in deinem Browser.', '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/>'],
     ['Auswertung mit Tipps', 'Nach jeder Runde siehst du Note, Fehler und einen Tipp, was du besser machen kannst.', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
     ['Kompletter Testmodus', `Alle Module hintereinander, ohne Zwischenergebnisse, etwa ${totalMin} Minuten mit Pause.`, '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/>'],
-    ['Echte Aufgabentypen', 'Zeigerinstrumente, Kopfrechnen, Zahlengedächtnis, Dreieckstest, Würfel, Kurvenzählen, Instrumentenkoordination, Technik und Englisch.', '<path d="M4 6h16M4 12h16M4 18h10"/>']
+    ['Echte Aufgabentypen', 'Uhren lesen, Kopfrechnen, Zahlengedächtnis, Dreieckstest, Würfel, Kurvenzählen, Instrumentenkoordination, Technik und Englisch.', '<path d="M4 6h16M4 12h16M4 18h10"/>']
   ];
   const FAQ = [
     ['Sind das die echten Aufgaben des DLR?', 'Nein. Die echten Testaufgaben sind nicht öffentlich. Hier übst du die bekannten Aufgabentypen mit eigenen, selbst erstellten Aufgaben. Das ersetzt keine offizielle Vorbereitung.'],
@@ -362,7 +362,7 @@ function pageComplete() {
     const grade = Grade.of(avg);
     // Orientierung an den Mindestanforderungen von Flugschulen (zum Beispiel EFA): in den Kernbereichen A oder B
     const SECT = [
-      { name: 'Denkfähigkeit', info: 'Kopfrechnen, Zahlengedächtnis, N-Back, Dreieckstest, Würfel, Kurvenzählen, Zeigerinstrumente, Technik', ids: ['krn', 'rms', 'nback', 'skt', 'wuerfel', 'wfg', 'panel', 'physik'] },
+      { name: 'Denkfähigkeit', info: 'Kopfrechnen, Zahlengedächtnis, N-Back, Dreieckstest, Würfel, Kurvenzählen, Uhren lesen, Technik', ids: ['krn', 'rms', 'nback', 'skt', 'wuerfel', 'wfg', 'panel', 'physik'] },
       { name: 'Praxis im Cockpit', info: 'Englisch, Instrumentenkoordination', ids: ['englisch', 'multitask'] }
     ].map(sec => { const sc = mean(results.filter(r => sec.ids.includes(r.mod)).map(r => r.score)); return Object.assign(sec, { score: sc, grade: Grade.of(sc), ok: ['A', 'B'].includes(Grade.of(sc)) }); });
     const passed = SECT.every(s => s.ok);

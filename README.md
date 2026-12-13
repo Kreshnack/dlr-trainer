@@ -22,14 +22,14 @@ Es gibt nur Aufgaben, die laut Bewerberberichten im echten Test vorkommen (inoff
 | SKT Dreieckstest | Dreieckstest (Regeln wechseln) |
 | PPT Würfelklappen | Würfelnetze |
 | WFG Kurvenzählen | Kurvenzählen |
-| OWT Zeigerinstrumente | Instrumenten-Panel |
+| OWT Uhren lesen | Uhren lesen |
 | MIC Instrumentenkoordination | Instrumentenkoordination (Fahrt/Kurs/Höhe halten + Hörregel) |
 | TVT Technik/Physik | Physik & Technik (111 Fragen) |
 | ENS Englisch | Englisch (110 Fragen) |
 
 ## Keine Wiederholungen
 
-- Zufällig erzeugte Aufgaben (Kopfrechnen, Zahlengedächtnis, Würfelnetze, Kurvenzählen, Instrumenten-Panel) werden mit einer „schon gesehen“-Liste abgeglichen.
+- Zufällig erzeugte Aufgaben (Kopfrechnen, Zahlengedächtnis, Würfelnetze, Kurvenzählen, Uhren lesen) werden mit einer „schon gesehen“-Liste abgeglichen.
 - Quizfragen kommen erst wieder, wenn alle Fragen der Liste einmal dran waren.
 
 ## Würfelnetze
@@ -60,3 +60,7 @@ Ergebnisse und die Liste gesehener Aufgaben liegen im `localStorage` des Browser
 - `js/data/*.js` – Fragenlisten für Physik und Englisch
 - `img/` – Fotos (Cockpit: StockSnap, Flughafen: Pixabay, jeweils freie Lizenz)
 - `fonts/` – Source Sans 3 (SIL Open Font License)
+
+## Zeit pro Aufgabe
+Alle Aufgaben haben eine feste Anzahl und eine feste Zeit pro Aufgabe (ohne Antwort geht es automatisch weiter und es gibt keine Punkte):
+Kurvenzählen 20 Linien × 5 s (immer 13 Kurven), Dreieckstest 45 × 4 s, Würfelnetze 12 × (5 s Netz + 10 s Antwort), Uhren lesen 12 × (2,8 s Bild + 10 s Eingabe), Physik 15 × 25 s, Englisch 15 × 15 s, N-Back 2-/3-/4-Back mit je 30 Formen.

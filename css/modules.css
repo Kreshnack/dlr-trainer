@@ -135,3 +135,21 @@
 .audio .arule .new { color: var(--amber); font-size: .85rem; margin-left: 8px; }
 .dials { max-width: 960px; margin-left: auto; margin-right: auto; }
 .audio { max-width: 960px; margin-left: auto; margin-right: auto; }
+
+/* Feste Zeit pro Aufgabe */
+.m-bar.read > i { background: var(--amber); }
+.qfig { margin: 10px auto 2px; max-width: 520px; background: rgba(255,255,255,.04); border-radius: 12px; padding: 8px; }
+.qfig svg { display: block; width: 100%; height: auto; }
+.rd-note { text-align: center; color: rgba(255,255,255,.6); font-size: .95rem; min-height: 1.4em; margin: 4px 0; }
+.m-opts3 { grid-template-columns: repeat(3, 1fr) !important; max-width: 560px; margin-left: auto; margin-right: auto; }
+.shp { display: flex; align-items: center; justify-content: center; min-height: 150px; }
+.shp svg { width: 130px; height: 130px; }
+.owt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 400px; margin: 10px auto; }
+.owt svg { display: block; width: 100%; height: auto; }
+.owt-crit { text-align: center; font: 700 1.5rem var(--body); color: var(--amber); margin: 10px 0; min-height: 2em; display: flex; align-items: center; justify-content: center; }
+.owt-in { text-align: center; }
+.owt-in input { font: 700 2.2rem var(--body); letter-spacing: .5em; text-align: center; width: 6.5em; padding: 8px 6px 8px 14px; background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.35); border-radius: 10px; color: #fff; }
+.owt-dots { display: flex; gap: 8px; justify-content: center; margin: 8px 0; }
+.owt-dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,.4); }
+.owt-dots i.f { background: var(--amber); border-color: var(--amber); }
+.t-clocks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 150px; } .t-clocks svg { width: 100%; height: auto; }

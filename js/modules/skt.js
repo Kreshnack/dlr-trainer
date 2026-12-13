@@ -2,21 +2,23 @@
 (() => {
   const { rnd, pick, shuffle } = U;
   const COL = { rot: '#e2574c', blau: '#3d8bd9', gelb: '#f2c230', grün: '#3fb77a' };
-  const L = ' → links · sonst → rechts';
+  const SIDES = ['Links', 'Mitte', 'Rechts'];
+  /* Jede Regel sortiert ein Dreieck in genau eine von drei Möglichkeiten: 0 = links, 1 = Mitte, 2 = rechts */
   const RULES = [
-    { id: 'spitze', txt: 'Spitze nach oben' + L, f: t => t.up },
-    { id: 'farbe', txt: 'Rot oder blau' + L, f: t => t.col === 'rot' || t.col === 'blau' },
-    { id: 'punkte', txt: 'Ungerade Punktzahl' + L, f: t => t.n % 2 === 1 },
-    { id: 'kombi', txt: 'Rot UND Spitze nach oben' + L, f: t => t.col === 'rot' && t.up },
-    { id: 'kombi2', txt: 'Mindestens 3 Punkte ODER gelb' + L, f: t => t.n >= 3 || t.col === 'gelb' },
-    { id: 'nichtgruen', txt: 'Alles außer grün' + L, f: t => t.col !== 'grün' },
-    { id: 'gross', txt: 'Groß UND gerade Punktzahl' + L, f: t => t.big && t.n % 2 === 0 },
-    { id: 'unten', txt: 'Spitze nach unten UND (blau ODER grün)' + L, f: t => !t.up && (t.col === 'blau' || t.col === 'grün') },
-    { id: 'klein', txt: 'Klein ODER (rot UND Spitze nach unten)' + L, f: t => !t.big || (t.col === 'rot' && !t.up) },
-    { id: 'zwei', txt: 'Genau 2 Punkte ODER grün' + L, f: t => t.n === 2 || t.col === 'grün' },
-    { id: 'grossoben', txt: 'Groß UND Spitze nach oben, aber nicht gelb' + L, f: t => t.big && t.up && t.col !== 'gelb' }
+    { id: 'farbe', txt: 'Rot → links · Blau → Mitte · Gelb oder grün → rechts', f: t => t.col === 'rot' ? 0 : t.col === 'blau' ? 1 : 2 },
+    { id: 'punkte', txt: '1 Punkt → links · 2 oder 3 Punkte → Mitte · 4 Punkte → rechts', f: t => t.n === 1 ? 0 : t.n <= 3 ? 1 : 2 },
+    { id: 'spitze', txt: 'Spitze oben und groß → links · Spitze oben und klein → Mitte · Spitze unten → rechts', f: t => t.up ? (t.big ? 0 : 1) : 2 },
+    { id: 'gerade', txt: 'Gelb → Mitte · sonst: gerade Punktzahl → links, ungerade → rechts', f: t => t.col === 'gelb' ? 1 : t.n % 2 === 0 ? 0 : 2 },
+    { id: 'rotgross', txt: 'Rot oder blau und groß → links · rot oder blau und klein → Mitte · gelb oder grün → rechts', f: t => t.col === 'rot' || t.col === 'blau' ? (t.big ? 0 : 1) : 2 },
+    { id: 'gruen', txt: 'Grün → links · nicht grün mit Spitze unten → Mitte · nicht grün mit Spitze oben → rechts', f: t => t.col === 'grün' ? 0 : !t.up ? 1 : 2 },
+    { id: 'mehrfach', txt: 'Mindestens 3 Punkte → links · genau 2 Punkte → Mitte · genau 1 Punkt → rechts', f: t => t.n >= 3 ? 0 : t.n === 2 ? 1 : 2 },
+    { id: 'klein', txt: 'Klein → links · groß mit Spitze oben → Mitte · groß mit Spitze unten → rechts', f: t => !t.big ? 0 : t.up ? 1 : 2 },
+    { id: 'kaltwarm', txt: 'Blau oder grün → links · gelb → Mitte · rot → rechts', f: t => t.col === 'blau' || t.col === 'grün' ? 0 : t.col === 'gelb' ? 1 : 2 },
+    { id: 'gelb', txt: 'Gelb → links · nicht gelb mit 1 oder 2 Punkten → Mitte · nicht gelb mit 3 oder 4 Punkten → rechts', f: t => t.col === 'gelb' ? 0 : t.n <= 2 ? 1 : 2 },
+    { id: 'unten', txt: 'Spitze unten und gerade → links · Spitze oben und ungerade → Mitte · alles andere → rechts', f: t => !t.up && t.n % 2 === 0 ? 0 : t.up && t.n % 2 === 1 ? 1 : 2 }
   ];
-  const PACE = 2.0, SHOW_MS = 4500;
+  const N_TASKS = 45, LIMIT = 4000;     // 45 Dreiecke, je 4 Sekunden
+  const SHOW_MS = 4500;
 
   function svg(t) {
     const pts = t.up ? '50,12 92,86 8,86' : '8,14 92,14 50,88';
@@ -28,74 +30,58 @@
   const makeStim = () => ({ up: Math.random() < 0.5, col: pick(Object.keys(COL)), n: rnd(1, 4), big: Math.random() < 0.5 });
 
   Modules.register({
-    id: 'skt', group: 'aufmerksamkeit', title: 'Dreieckstest', testMinutes: 4, _stim: makeStim, _rules: RULES,
-    blurb: 'Dreiecke nach einer Regel links oder rechts einsortieren. Die Regel wechselt und ist nur kurz zu sehen.',
+    id: 'skt', group: 'aufmerksamkeit', title: 'Dreieckstest', testMinutes: 3, _stim: makeStim, _rules: RULES,
+    blurb: 'Dreiecke nach einer Regel nach links, in die Mitte oder nach rechts einsortieren. Die Regel wechselt und ist nur kurz zu sehen.',
     rules: [
-      'Du siehst ein Dreieck mit Farbe, Ausrichtung, Größe und Punkten. Eine Regel sagt, ob es nach links oder rechts gehört.',
-      'Entscheide mit der linken oder rechten Pfeiltaste (oder den Knöpfen „Links“ und „Rechts“).',
+      'Du siehst ein Dreieck mit Farbe, Ausrichtung, Größe und Punkten. Eine Regel sagt, ob es nach links, in die Mitte oder nach rechts gehört.',
+      'Entscheide mit den Pfeiltasten ← ↓ → (oder 1, 2, 3) oder den drei Knöpfen.',
       'Die Regel erscheint bei jedem Wechsel nur wenige Sekunden. Danach musst du sie dir merken.',
-      'Die Regeln wechseln nach etwa 12 bis 20 Sekunden und sind teils kombiniert (UND, ODER). Falsche Antworten kosten Punkte.'
+      'Es sind 45 Dreiecke. Für jedes hast du 4 Sekunden, danach geht es von selbst weiter (ohne Antwort gibt es keine Punkte). Die Regel wechselt alle 6 bis 10 Dreiecke. Falsche Antworten kosten Punkte.'
     ],
     tip: 'Lies jede neue Regel ganz und sprich sie dir kurz innerlich vor. Die meisten Fehler passieren in den ersten Dreiecken nach einem Wechsel, weil die alte Regel noch im Kopf ist.',
-    test: { duration: 180 },
+    test: {},
 
     run(root, cfg, done) {
-      const duration = cfg.duration || 180;
-      const st = { c: 0, w: 0, left: 0, rule: null, stim: null, times: [], post: { n: 0, w: 0 }, bag: [], recent: [] };
-      let timer = null, to = null, hideT = null, nextAt = 0, count = 0, locked = false, t0 = 0;
-      root.innerHTML = `
-        <div class="m-hud"><div class="m-box"><b id="t">${U.fmtTime(duration)}</b><span>Zeit</span></div><div class="m-box"><b id="c">0</b><span>Beantwortet</span></div></div>
-        <div class="m-bar" id="bar"><i></i></div>
-        <div class="m-center"><div class="qtext" id="rule" style="min-height:3.4em"></div><div id="fig" style="margin:6px auto;min-height:175px;display:flex;align-items:center;justify-content:center"></div>
-        <div class="m-opts" style="grid-template-columns:1fr 1fr;max-width:420px;margin:0 auto"><button class="m-opt" type="button" data-s="L"><span class="k">←</span><span>Links</span></button><button class="m-opt" type="button" data-s="R"><span class="k">→</span><span>Rechts</span></button></div></div>`;
-      const $ = (s) => root.querySelector(s);
-      const endAt = performance.now() + duration * 1000;
-
+      const st = { rule: null, since: 0, nextAt: 0, bag: [], recent: [], post: { n: 0, w: 0, open: false }, left: 0 };
+      let hideT = null;
       function drawRule() {   // Regel ohne Wiederholung: erst alle durch, nie eine der letzten vier
         if (!st.bag.length) st.bag = shuffle(RULES.slice());
         let i = st.bag.findIndex(r => !st.recent.includes(r.id)); if (i < 0) i = 0;
         const r = st.bag.splice(i, 1)[0]; st.recent.push(r.id); if (st.recent.length > 4) st.recent.shift();
         return r;
       }
-      function newRule() {
-        st.rule = drawRule(); nextAt = performance.now() + rnd(12, 20) * 1000; count = 0; st.post = { n: 0, w: 0, open: true };
-        $('#rule').innerHTML = `<span style="display:block"><small style="color:var(--amber);display:block">Neue Regel</small>${st.rule.txt}</span>`;
-        clearTimeout(hideT);
-        hideT = setTimeout(() => { $('#rule').innerHTML = '<span style="display:block;color:rgba(255,255,255,.45)"><small style="display:block">Regel läuft</small>Merk dir die Regel</span>'; }, SHOW_MS);
-      }
-      function show() {
-        if (performance.now() >= nextAt && count >= 6) newRule();
-        st.stim = makeStim(); $('#fig').innerHTML = svg(st.stim); locked = false; t0 = performance.now();
-      }
-      function answer(side) {
-        if (locked) return; locked = true;
-        const ok = (side === 'L') === st.rule.f(st.stim);
-        st.times.push((performance.now() - t0) / 1000); count++;
-        if (st.post.open && st.post.n < 3) { st.post.n++; if (!ok) st.post.w++; if (st.post.n === 3) st.left += st.post.w; }
-        ok ? st.c++ : st.w++;
-        $('#c').textContent = st.c + st.w;
-        const btn = root.querySelector(`[data-s="${side}"]`); btn.classList.add('picked');
-        to = setTimeout(() => { btn.classList.remove('picked'); show(); }, 120);
-      }
-      const onClick = (e) => { const b = e.target.closest('.m-opt'); if (b) answer(b.dataset.s); };
-      const onKey = (e) => { if (e.key === 'ArrowLeft') { e.preventDefault(); answer('L'); } else if (e.key === 'ArrowRight') { e.preventDefault(); answer('R'); } };
-      root.addEventListener('click', onClick); document.addEventListener('keydown', onKey);
-      function cleanup() { clearInterval(timer); clearTimeout(to); clearTimeout(hideT); document.removeEventListener('keydown', onKey); root.removeEventListener('click', onClick); }
-      timer = setInterval(() => {
-        const left = Math.max(0, endAt - performance.now());
-        $('#t').textContent = U.fmtTime(left / 1000); $('#bar').firstElementChild.style.width = (left / (duration * 10)) + '%'; $('#bar').classList.toggle('low', left < 15000);
-        if (left <= 0) {
-          cleanup();
-          const tot = st.c + st.w, avg = st.times.length ? st.times.reduce((a, b) => a + b, 0) / st.times.length : 0;
-          done({
-            score: Math.max(0, st.c - st.w) / (duration / PACE) * 100,
-            stats: [{ label: 'Richtig', value: st.c }, { label: 'Falsch', value: st.w }, { label: 'Genauigkeit', value: (tot ? Math.round(st.c / tot * 100) : 0) + ' %' }, { label: 'Ø pro Dreieck', value: U.fmtNum(avg) + ' s' }],
-            notes: `<h4>Nach Regelwechseln</h4>Fehler direkt nach einem Wechsel (die ersten 3 Dreiecke): <b>${st.left}</b>.`
-          });
+      const keyMap = { ArrowLeft: 0, ArrowDown: 1, ArrowRight: 2, '1': 0, '2': 1, '3': 2 };
+      return Runner.mc(root, {
+        n: N_TASKS, limit: LIMIT,
+        layout: `<div class="qtext" id="rule" style="min-height:4.2em"></div><div id="fig" style="margin:6px auto;min-height:175px;display:flex;align-items:center;justify-content:center"></div>
+          <div class="m-opts m-opts3"><button class="m-opt" type="button" data-s="0"><span class="k">←</span><span>Links</span></button><button class="m-opt" type="button" data-s="1"><span class="k">↓</span><span>Mitte</span></button><button class="m-opt" type="button" data-s="2"><span class="k">→</span><span>Rechts</span></button></div>
+          <div class="m-hint">Pfeiltasten ← ↓ → oder 1 2 3</div>`,
+        make(i) {
+          let changed = false;
+          if (!st.rule || (st.since >= st.nextAt)) { st.rule = drawRule(); st.since = 0; st.nextAt = rnd(6, 10); st.post = { n: 0, w: 0, open: true }; changed = true; }
+          st.since++;
+          return Object.assign(makeStim(), { rule: st.rule, changed });
+        },
+        show(t, $) {
+          if (t.changed) {
+            $('#rule').innerHTML = `<span style="display:block"><small style="color:var(--amber);display:block">Neue Regel</small>${t.rule.txt}</span>`;
+            clearTimeout(hideT);
+            hideT = setTimeout(() => { const el = $('#rule'); if (el) el.innerHTML = '<span style="display:block;color:rgba(255,255,255,.45)"><small style="display:block">Regel läuft</small>Merk dir die Regel</span>'; }, SHOW_MS);
+          }
+          $('#fig').innerHTML = svg(t);
+        },
+        pick: (el) => { const b = el.closest('.m-opt'); return b ? Number(b.dataset.s) : -1; },
+        keyIdx: (e) => (e.key in keyMap ? keyMap[e.key] : null),
+        isRight: (t, i) => t.rule.f(t) === i,
+        mark: (i, r) => { const b = r.querySelector(`[data-s="${i}"]`); b.classList.add('picked'); setTimeout(() => b.classList.remove('picked'), 150); },
+        cleanup() { clearTimeout(hideT); },
+        finish(res, s) {
+          let afterChange = 0;
+          res.forEach((r, i) => { if (r.task.changed) for (let k = i; k < Math.min(i + 3, res.length); k++) if (!res[k].ok) afterChange++; });
+          return { score: Runner.score(s.c, s.w, s.n, 3), stats: Runner.stats(s),
+            notes: `<h4>Nach Regelwechseln</h4>Fehler oder verpasste Dreiecke direkt nach einem Wechsel (die ersten 3 Dreiecke): <b>${afterChange}</b>.` };
         }
-      }, 100);
-      newRule(); show();
-      return cleanup;
+      }, done);
     }
   });
 })();
