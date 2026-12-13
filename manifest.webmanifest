@@ -1,6 +1,6 @@
 {
-  "name": "DLR Trainer",
-  "short_name": "DLR Trainer",
+  "name": "Pilotentest Training",
+  "short_name": "Pilotentest Training",
   "description": "Übungsplattform für den Eignungstest angehender Piloten",
   "start_url": "./",
   "scope": "./",

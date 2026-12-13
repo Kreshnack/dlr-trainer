@@ -1,4 +1,4 @@
-# DLR Trainer
+# Pilotentest Training
 
 Übungsplattform für die Vorbereitung auf den Eignungstest angehender Piloten. Läuft komplett im Browser (PC und Handy), ohne Konto und ohne Server.
 

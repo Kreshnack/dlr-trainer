@@ -23,7 +23,7 @@
       default: location.hash = '#/'; return;
     }
     const mod = page === 'modul' ? Modules.get(parts[1]) : null;
-    document.title = ({ home: 'DLR Trainer – Eignungstest üben', test: 'Test auswählen – DLR Trainer', komplett: 'Kompletter Test – DLR Trainer', ergebnisse: 'Ergebnisse – DLR Trainer' }[page]) || (mod ? mod.title + ' – DLR Trainer' : 'DLR Trainer');
+    document.title = ({ home: 'Pilotentest Training – Eignungstest üben', test: 'Test auswählen – Pilotentest Training', komplett: 'Kompletter Test – Pilotentest Training', ergebnisse: 'Ergebnisse – Pilotentest Training' }[page]) || (mod ? mod.title + ' – Pilotentest Training' : 'Pilotentest Training');
     App.cleanup = c || null;
     window.scrollTo(0, 0);
   }
