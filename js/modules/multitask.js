@@ -1,7 +1,15 @@
 /* Modul: Multitasking – Tracking, Instrumente überwachen und Zahlen hören, alles gleichzeitig. */
 (() => {
   const { rnd, pick } = U;
-  const GAUGES = [{ n: 'Höhe', k: 'q' }, { n: 'Kurs', k: 'w' }, { n: 'Tempo', k: 'e' }];
+  const norm360 = (v) => ((v % 360) + 360) % 360;
+  const DIALS = [
+    { n: 'Fahrt', k: 'q', tol: 20, off: [40, 62], make: () => 10 * rnd(10, 28),
+      svg: (d) => Instr.asi(U.clamp(d.tgt + d.cur, 15, 345), { lo: d.tgt - d.tol, hi: d.tgt + d.tol }) },
+    { n: 'Kurs', k: 'w', tol: 10, off: [20, 40], make: () => 5 * rnd(0, 71),
+      svg: (d) => Instr.heading(norm360(d.tgt + d.cur), { bug: d.tgt, tol: d.tol }) },
+    { n: 'Schub', k: 'e', tol: 8, off: [16, 26], make: () => rnd(50, 82),
+      svg: (d) => Instr.thrust(U.clamp(d.tgt + d.cur, 2, 98), { lo: d.tgt - d.tol, hi: d.tgt + d.tol }) }
+  ];
   const LV = {
     leicht: { digitMs: 2800, alarmEvery: [9, 14] },
     mittel: { digitMs: 2300, alarmEvery: [6, 10] },
@@ -14,7 +22,7 @@
     blurb: 'Mehrfachbelastung wie im Cockpit: Ziel verfolgen, Instrumente überwachen und Zahlen hören, alles gleichzeitig.',
     rules: [
       'Links: Halte das Fadenkreuz mit der Maus im beweglichen Ring.',
-      'Rechts oben: Wenn bei Höhe, Kurs oder Tempo die Warnung aufleuchtet, korrigiere sie mit den Tasten Q, W oder E (oder durch Anklicken).',
+      'Rechts oben: Drei Instrumente (Fahrt, Kurs, Schub) mit grünem Sollbereich. Wandert eine Nadel aus dem grünen Bereich, korrigiere sie mit der Taste Q, W oder E (oder durch Anklicken). Beim Kurskreisel muss die blaue Marke im grünen Bereich oben bleiben.',
       'Rechts unten: Du hörst fortlaufend Zahlen. Drei gerade Zahlen in Folge: Taste 1 (grün). Drei ungerade in Folge: Taste 2 (rot).',
       'Alle drei Aufgaben zählen. Wichtig: Keine davon ganz liegen lassen.'
     ],
@@ -43,9 +51,8 @@
           <div class="mt-left"><canvas id="cv" class="trk"></canvas></div>
           <div class="mt-right">
             <div class="mt-title">Instrumente</div>
-            <div class="gauges">${GAUGES.map((g, i) => `
-              <button class="gauge" type="button" data-i="${i}"><span class="g-name">${g.n}<kbd>${g.k.toUpperCase()}</kbd></span>
-              <span class="g-track"><i class="g-safe"></i><i class="g-needle"></i></span><span class="g-lamp">Warnung</span></button>`).join('')}</div>
+            <div class="dials">${DIALS.map((g, i) => `
+              <button class="dial" type="button" data-i="${i}" aria-label="${g.n} korrigieren"><span class="dsvg"></span><span class="dname">${g.n}<kbd>${g.k.toUpperCase()}</kbd></span></button>`).join('')}</div>
             <div class="mt-title">Audio ${showDigits ? '' : '<small>(nur Ton)</small>'}</div>
             <div class="audio"><div class="adigit" id="dg">${showDigits ? '' : '<span class="alisten">Höre auf die Zahlen</span>'}</div>
               <div class="abtns"><button class="mbtn abtn g" type="button" id="bg">Grün · 3× gerade <kbd>1</kbd></button><button class="mbtn abtn r" type="button" id="br">Rot · 3× ungerade <kbd>2</kbd></button></div></div>
@@ -55,24 +62,24 @@
       const tr = Tracker.create($('#cv'), { w: 560, h: 380, level, scale: 0.95, onStart: begin });
       root._tr = tr;
 
-      const gv = [0, 0, 0], alarm = [null, null, null];   // alarm[i] = { at } solange aktiv
+      const dials = DIALS.map(g => ({ tgt: g.make(), tol: g.tol, cur: 0, goal: 0, off: g.off, alarm: null }));
+      const alarm = dials.map(() => null);
       const vis = { alarms: 0, hits: 0, fa: 0, miss: 0 };
       const aud = { targets: 0, hits: 0, fa: 0, miss: 0 };
       let hist = [], streakLeft = 0, streakPar = 0, openTarget = null;
       let t0 = 0, running = false, tick = null, digitTimer = null, nextAlarmAt = 0;
-      const gEls = [...root.querySelectorAll('.gauge')];
+      const dEls = [...root.querySelectorAll('.dial')];
+      const dSvg = dEls.map(e => e.querySelector('.dsvg'));
+      const renderDial = (i) => { dSvg[i].innerHTML = DIALS[i].svg(dials[i]); dEls[i].classList.toggle('alarm', false); };
+      DIALS.forEach((_, i) => renderDial(i));
 
-      function renderGauge(i) {
-        gEls[i].querySelector('.g-needle').style.left = (50 + U.clamp(gv[i], -1, 1) * 46) + '%';
-        gEls[i].classList.toggle('alarm', !!alarm[i]);
-      }
       function correct(i) {
         if (!running) return;
-        if (alarm[i]) { vis.hits++; alarm[i] = null; gv[i] = 0; gEls[i].classList.add('okf'); setTimeout(() => gEls[i].classList.remove('okf'), 250); }
-        else { vis.fa++; gEls[i].classList.add('nof'); setTimeout(() => gEls[i].classList.remove('nof'), 250); }
-        renderGauge(i);
+        const d = dials[i];
+        if (d.alarm) { vis.hits++; d.alarm = null; alarm[i] = null; d.goal = 0; dEls[i].classList.add('okf'); setTimeout(() => dEls[i].classList.remove('okf'), 250); }
+        else { vis.fa++; dEls[i].classList.add('nof'); setTimeout(() => dEls[i].classList.remove('nof'), 250); }
       }
-      gEls.forEach((el, i) => el.addEventListener('click', () => correct(i)));
+      dEls.forEach((el, i) => el.addEventListener('click', () => correct(i)));
 
       function parity(d) { return d % 2; }
       function runLen() { let n = 0; for (let i = hist.length - 1; i >= 0 && parity(hist[i]) === parity(hist[hist.length - 1]); i--) n++; return n; }
@@ -110,7 +117,7 @@
       $('#br').addEventListener('click', () => answer(1));
       const onKey = (e) => {
         const k = e.key.toLowerCase();
-        const gi = GAUGES.findIndex(g => g.k === k);
+        const gi = DIALS.findIndex(g => g.k === k);
         if (gi >= 0) { e.preventDefault(); correct(gi); }
         else if (k === '1') { e.preventDefault(); answer(0); }
         else if (k === '2') { e.preventDefault(); answer(1); }
@@ -131,17 +138,19 @@
         $('#bar').classList.toggle('low', left < 15);
         $('#p').textContent = Math.round(tr.percent()) + ' %';
         $('#a').textContent = vis.hits + aud.hits;
-        // Instrumente: leichtes Zittern, bei Alarm Ausschlag
-        for (let i = 0; i < 3; i++) {
-          if (alarm[i]) {
-            gv[i] += (Math.sign(gv[i] || 1) * 0.9 - gv[i]) * 0.2;
-            if (now - alarm[i].at > ALARM_TIMEOUT) { vis.miss++; alarm[i] = null; gv[i] = 0; }
-          } else gv[i] = U.clamp(gv[i] * 0.9 + (Math.random() - 0.5) * 0.22, -0.3, 0.3);
-          renderGauge(i);
-        }
+        // Instrumente: leichtes Zittern um den Sollwert, bei Alarm wandert die Nadel aus dem Sollbereich
+        dials.forEach((d, i) => {
+          if (d.alarm && now - d.alarm.at > ALARM_TIMEOUT) { vis.miss++; d.alarm = null; alarm[i] = null; d.goal = 0; }
+          const wobble = d.alarm ? 0 : (Math.random() - 0.5) * d.tol * 0.5;
+          d.cur += ((d.alarm ? d.goal : wobble) - d.cur) * (d.alarm ? 0.12 : 0.35);
+          renderDial(i);
+        });
         if (now >= nextAlarmAt && left > 6) {
-          const free = [0, 1, 2].filter(i => !alarm[i]);
-          if (free.length) { const i = pick(free); alarm[i] = { at: now }; gv[i] = pick([-1, 1]) * 0.55; vis.alarms++; }
+          const free = [0, 1, 2].filter(i => !dials[i].alarm);
+          if (free.length) {
+            const i = pick(free), d = dials[i], [lo, hi] = DIALS[i].off;
+            d.alarm = { at: now }; alarm[i] = true; d.goal = pick([-1, 1]) * rnd(lo, hi); vis.alarms++;
+          }
           scheduleAlarm(now);
         }
         if (openTarget && !openTarget.handled && now - openTarget.at > P.digitMs * 1.5) { aud.miss++; openTarget.handled = true; openTarget = null; }
@@ -167,7 +176,7 @@
           notes: `<h4>Aufteilung der Note</h4>Tracking <b>${Math.round(tScore)}</b> (40 %) · Instrumente <b>${Math.round(vScore)}</b> (30 %) · Audio <b>${Math.round(aScore)}</b> (30 %)`
         });
       }
-      root._mt = { vis, aud, getHist: () => hist, gauges: () => alarm.map(Boolean), correct, answer, openTarget: () => openTarget };
+      root._mt = { vis, aud, getHist: () => hist, gauges: () => dials.map(d => !!d.alarm), correct, answer, openTarget: () => openTarget };
       return cleanup;
     }
   });

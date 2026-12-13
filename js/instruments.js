@@ -12,6 +12,8 @@ const Instr = (() => {
   const line = (p, q, w = 2, c = '#dfe8f2') => `<line x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
   const text = (p, t, size = 18, c = '#fff', rot = 0) => `<text x="${f(p[0])}" y="${f(p[1])}" text-anchor="middle" dominant-baseline="central" font-size="${size}" font-weight="600" fill="${c}"${rot ? ` transform="rotate(${f(rot)} ${f(p[0])} ${f(p[1])})"` : ''}>${t}</text>`;
   const hand = (a, len, w, c = '#fff', tail = 16) => `<g transform="rotate(${f(a)} 110 110)"><path d="M${110 - w} ${110 + tail} L110 ${110 - len} L${110 + w} ${110 + tail} Z" fill="${c}" stroke="#0b141f" stroke-width="1.5" stroke-linejoin="round"/></g>`;
+  const arc = (a1, a2, r, c, w) => { const p = pt(a1, r), q = pt(a2, r); return `<path d="M${f(p[0])} ${f(p[1])} A${r} ${r} 0 ${a2 - a1 > 180 ? 1 : 0} 1 ${f(q[0])} ${f(q[1])}" fill="none" stroke="${c}" stroke-width="${w}"/>`; };
+  const BAND = 'rgba(79,224,160,.92)';
   const hub = '<circle cx="110" cy="110" r="7" fill="#dfe8f2" stroke="#0b141f" stroke-width="2"/>';
 
   /* Höhenmesser: kurzer Zeiger = Tausender (ein Umlauf = 10.000 ft), langer Zeiger = Hunderter (ein Umlauf = 1.000 ft) */
@@ -27,8 +29,8 @@ const Instr = (() => {
 
   /* Fahrtmesser: 0 bis 350 kt auf 300 Grad */
   const asiAngle = (v) => -150 + v / 350 * 300;
-  function asi(kt) {
-    let s = '';
+  function asi(kt, band) {
+    let s = band ? arc(asiAngle(band.lo), asiAngle(band.hi), 95, BAND, 8) : '';
     for (let v = 0; v <= 350; v += 10) { const maj = v % 50 === 0; s += line(pt(asiAngle(v), maj ? 82 : 91), pt(asiAngle(v), 100), maj ? 3 : 1.4); }
     for (let v = 0; v <= 350; v += 50) s += text(pt(asiAngle(v), 66), String(v), 17);
     s += text([110, 80], 'FAHRT', 11, '#8fa6bf') + text([110, 93], 'kt', 10, '#8fa6bf');
@@ -37,15 +39,17 @@ const Instr = (() => {
   }
 
   /* Kurskreisel: drehbare Kompassrose, Zahl unter der oberen Marke = Kurs */
-  function heading(h) {
+  function heading(h, opt) {
     let card = '';
     for (let i = 0; i < 72; i++) {
       const a = i * 5, maj = i % 2 === 0;
       card += line(pt(a, maj ? 84 : 92), pt(a, 100), maj ? 2.6 : 1.3);
       if (a % 30 === 0) { const lab = a % 90 === 0 ? ['N', 'E', 'S', 'W'][a / 90] : String(a / 10); card += text(pt(a, 68), lab, a % 90 === 0 ? 22 : 17, a === 0 ? '#ff7a73' : '#fff', a); }
     }
+    if (opt) card += `<g transform="rotate(${f(opt.bug)} 110 110)"><path d="M110 100 L103 84 L117 84 Z" fill="#5cc8ff" stroke="#0b141f" stroke-width="1.2"/></g>`;
+    const band = opt ? arc(-opt.tol, opt.tol, 104, BAND, 5) : '';
     const plane = '<path d="M110 90 L115 110 L131 119 L131 125 L115 121 L113 135 L119 140 L119 145 L110 143 L101 145 L101 140 L107 135 L105 121 L89 125 L89 119 L105 110 Z" fill="#f2a900"/>';
-    return wrap(`<g transform="rotate(${f(-h)} 110 110)">${card}</g>${plane}<path d="M110 26 L102 8 L118 8 Z" fill="#f2a900" stroke="#0b141f" stroke-width="1.5"/>`, 'Kurskreisel');
+    return wrap(`<g transform="rotate(${f(-h)} 110 110)">${card}</g>${band}${plane}<path d="M110 26 L102 8 L118 8 Z" fill="#f2a900" stroke="#0b141f" stroke-width="1.5"/>`, 'Kurskreisel');
   }
 
   /* Steig-/Sinkrate: 0 links, nach oben = Steigen. 2000 ft/min = 150 Grad */
@@ -59,6 +63,17 @@ const Instr = (() => {
     const tip = pm(vsiAngle(fpm), 86);
     s += line([110, 110], tip, 5, '#f2a900') + line([110, 110], pm(vsiAngle(fpm) + 180, 18), 5, '#f2a900');
     return wrap(s + hub, 'Variometer, Steig- und Sinkrate');
+  }
+
+  /* Schubanzeige: 0 bis 100 Prozent auf 270 Grad */
+  const thrAngle = (v) => -135 + v / 100 * 270;
+  function thrust(v, band) {
+    let s = band ? arc(thrAngle(band.lo), thrAngle(band.hi), 95, BAND, 8) : '';
+    for (let n = 0; n <= 100; n += 5) { const maj = n % 20 === 0; s += line(pt(thrAngle(n), maj ? 82 : 91), pt(thrAngle(n), 100), maj ? 3 : 1.4); }
+    for (let n = 0; n <= 100; n += 20) s += text(pt(thrAngle(n), 66), String(n), 17);
+    s += text([110, 150], 'SCHUB', 11, '#8fa6bf') + text([110, 164], '%', 10, '#8fa6bf');
+    s += hand(thrAngle(v), 86, 4.5, '#f2a900', 20);
+    return wrap(s + hub, 'Schubanzeige');
   }
 
   /* Künstlicher Horizont. pitch > 0 = Nase oben (Horizont rutscht nach unten), bank > 0 = Rechtsneigung (Horizont dreht nach links) */
@@ -93,5 +108,5 @@ const Instr = (() => {
       </g></svg>`;
   }
 
-  return { altimeter, asi, heading, vsi, attitude, planeBack };
+  return { altimeter, asi, heading, vsi, thrust, attitude, planeBack };
 })();

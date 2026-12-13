@@ -57,21 +57,16 @@
 
 /* Tracking / Multitasking */
 .trk { display: block; width: 100%; border-radius: 10px; border: 1px solid rgba(255,255,255,.12); cursor: crosshair; background: #0a1a2d; }
-.mt-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; align-items: start; }
+.mt-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 16px; align-items: start; }
 .mt-title { font: 500 .85rem var(--body); color: var(--muted); margin: 0 0 8px; }
 .mt-title small { letter-spacing: 0; text-transform: none; font-family: var(--body); }
-.gauges { display: grid; gap: 8px; margin-bottom: 18px; }
-.gauge { display: grid; grid-template-columns: 74px 1fr auto; gap: 10px; align-items: center; background: rgba(255,255,255,.05); border: 1.5px solid rgba(255,255,255,.14); border-radius: 8px; padding: 10px 12px; color: #fff; cursor: pointer; font: 600 .95rem var(--body); text-align: left; transition: background .15s, border-color .15s; }
-.gauge:hover { background: rgba(255,255,255,.1); }
-.g-name kbd, .abtn kbd { margin-left: 6px; font: 700 .72rem var(--body); background: rgba(255,255,255,.14); border-radius: 4px; padding: 1px 6px; }
-.g-track { position: relative; height: 12px; background: rgba(255,255,255,.1); border-radius: 6px; }
-.g-safe { position: absolute; left: 25%; width: 50%; top: 0; bottom: 0; background: rgba(79,224,160,.28); border-radius: 6px; }
-.g-needle { position: absolute; top: -4px; width: 4px; height: 20px; background: #fff; border-radius: 2px; transform: translateX(-2px); left: 50%; transition: left .1s linear; }
-.g-lamp { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: rgba(255,255,255,.18); width: 62px; text-align: right; }
-.gauge.alarm { border-color: #ff7a73; background: rgba(255,122,115,.14); animation: blinkb .6s steps(2) infinite; }
-.gauge.alarm .g-lamp { color: #ff7a73; }
-.gauge.okf { border-color: #4fe0a0; } .gauge.nof { border-color: #ff7a73; }
-@keyframes blinkb { 50% { background: rgba(255,122,115,.28); } }
+.dials { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+.dial { background: rgba(255,255,255,.04); border: 1.5px solid rgba(255,255,255,.14); border-radius: 12px; padding: 8px 6px 8px; color: #fff; cursor: pointer; font: 600 .95rem var(--body); display: flex; flex-direction: column; align-items: center; gap: 4px; transition: background .15s, border-color .15s; }
+.dial:hover { background: rgba(255,255,255,.09); }
+.dial .dsvg { display: block; width: 100%; }
+.dial .inst { max-width: none; width: 100%; }
+.dname kbd, .abtn kbd { margin-left: 6px; font: 700 .72rem var(--body); background: rgba(255,255,255,.14); border-radius: 4px; padding: 1px 6px; }
+.dial.okf { border-color: #4fe0a0; } .dial.nof { border-color: #ff7a73; }
 .audio { background: rgba(255,255,255,.05); border: 1.5px solid rgba(255,255,255,.14); border-radius: 8px; padding: 14px; }
 .adigit { text-align: center; font: 700 3.4rem/1.2 var(--body); color: #e8ecf0; min-height: 1.2em; }
 .adigit.in { animation: appear .18s ease-out; }
@@ -110,3 +105,4 @@
 .instrow .inst { max-width: 200px; margin: 0; }
 .rear { display: block; width: 100%; max-width: 150px; margin: 0 auto; }
 .inst text { font-family: var(--body); }
+@media (max-width: 560px) { .dials { grid-template-columns: 1fr 1fr; } .dial:last-child { grid-column: 1 / -1; max-width: 52%; justify-self: center; width: 100%; } }
