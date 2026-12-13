@@ -146,11 +146,7 @@
       'Es sind jeweils drei sichtbare Seiten gezeigt: oben, links und rechts.'
     ],
     tip: 'Suche zuerst Symbole, die im Netz gegenüberliegen (durch eine Zelle getrennt in einer Reihe). Die können nie zusammen sichtbar sein. Dann prüfst du, welche Symbole an einer Ecke zusammenstoßen und in welcher Reihenfolge.',
-    options: [
-      { id: 'duration', label: 'Dauer', choices: [{ v: 120, label: '2 Min.' }, { v: 180, label: '3 Min.' }, { v: 240, label: '4 Min.' }] }
-    ],
-    defaults: { level: 'mittel', duration: 180 },
-    test: { level: 'mittel', duration: 240 },
+    test: { level: 'schwer', duration: 240 },
 
     run(root, cfg, done) {
       const level = cfg.level || 'mittel', duration = cfg.duration || 180;

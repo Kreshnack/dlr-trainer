@@ -23,8 +23,9 @@
     mittel: [T.arith, T.geom, T.alt2, T.diffinc, T.sqplus, T.fib, T.double],
     schwer: [T.alt2, T.diffinc, T.fib, T.double, T.alternop, T.cubes, T.twostep, T.sqplus]
   };
-  const PACE = { leicht: 12, mittel: 20, schwer: 28 };
-  const CAP = { leicht: 75, mittel: 100, schwer: 100 };
+  LEVELS.test = [...new Set([...LEVELS.mittel, ...LEVELS.schwer])];   // alle Reihentypen gemischt wie im Test
+  const PACE = { leicht: 12, mittel: 20, schwer: 28, test: 22 };
+  const CAP = { leicht: 75, mittel: 100, schwer: 100, test: 100 };
 
   function makeTask(level) {
     const arr = pick(LEVELS[level])();
@@ -46,11 +47,7 @@
       'Falsche Antworten kosten etwas Punkte. Rate nur, wenn du die Regel nicht findest.'
     ],
     tip: 'Prüfe zuerst die Unterschiede zwischen den Zahlen. Wenn sie sich nicht gleichmäßig ändern, schau auf jede zweite Zahl getrennt.',
-    options: [
-      { id: 'duration', label: 'Dauer', choices: [{ v: 120, label: '2 Min.' }, { v: 180, label: '3 Min.' }, { v: 300, label: '5 Min.' }] }
-    ],
-    defaults: { level: 'mittel', duration: 180 },
-    test: { level: 'mittel', duration: 300 },
+    test: { level: 'test', duration: 300 },
 
     run(root, cfg, done) {
       const level = cfg.level || 'mittel', duration = cfg.duration || 180;

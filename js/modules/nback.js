@@ -24,8 +24,6 @@
       'Drückst du ohne Übereinstimmung, kostet das Punkte.'
     ],
     tip: 'Sprich dir die letzten Buchstaben leise vor und „schiebe“ sie in Gedanken weiter. Bei 2-Back merkst du dir immer zwei.',
-    options: [],
-    defaults: { n: 2 },
     test: { n: 2 },
 
     run(root, cfg, done) {

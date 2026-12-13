@@ -186,7 +186,7 @@ function resultHtml(mod, res, grade, before, mode) {
 function pageModule(id) {
   const mod = Modules.get(id);
   if (!mod) { location.hash = '#/test'; return; }
-  const opts = Object.assign({}, mod.defaults || {});
+  const opts = Object.assign({}, mod.test || {});   // keine Auswahl: jedes Modul läuft wie im Test
   let stop = null, cancelCd = null;
 
   function cleanup() { if (cancelCd) cancelCd(); if (stop) stop(); stop = null; cancelCd = null; Sound.stop(); }
@@ -205,10 +205,7 @@ function pageModule(id) {
           <h2 class="h3">So läuft es ab</h2>
           <ul class="rules">${mod.rules.map(r => `<li>${r}</li>`).join('')}</ul>
           ${mod.extra || ''}
-          ${(mod.options || []).map(o => `
-            <div class="opt"><span class="opt-l">${o.label}</span>
-              <div class="seg" data-opt="${o.id}">${o.choices.map(c => `<button type="button" data-v="${c.v}" aria-pressed="${String(c.v) === String(opts[o.id])}">${c.label}${c.sub ? `<small>${c.sub}</small>` : ''}</button>`).join('')}</div>
-            </div>`).join('')}
+          <p class="small"><b>Dauer:</b> ca. ${mod.testMinutes} Minuten. Die Übung läuft genauso wie im kompletten Test.</p>
           <button class="btn btn-cta btn-lg" id="go" type="button">Modul starten</button>
         </div>
         <aside class="panel side">
@@ -222,10 +219,6 @@ function pageModule(id) {
           <p class="small muted">Gesehene Aufgaben: ${Store.seenCount(mod.id)}. Sie kommen nicht noch einmal vor.</p>
         </aside>
       </div>`;
-    App.root.querySelectorAll('.seg[data-opt]').forEach(seg => bindSeg(seg, (v) => {
-      const o = mod.options.find(x => x.id === seg.dataset.opt);
-      opts[o.id] = typeof o.choices[0].v === 'number' ? Number(v) : v;
-    }));
     if (mod.afterIntro) mod.afterIntro(App.root);
     App.root.querySelector('#go').addEventListener('click', start);
   }

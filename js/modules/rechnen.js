@@ -26,9 +26,10 @@
       () => { const n1 = rnd(3, 9), k = rnd(4, 15), n2 = rnd(n1 + 1, 14); return { q: `${n1} Teile wiegen ${n1 * k} kg`, ctx: `Wie viel kg wiegen ${n2} Teile?`, a: n2 * k }; }
     ]
   };
+  gens.test = [...gens.mittel, ...gens.schwer];   // gemischt wie im Test: mittlere und schwere Aufgaben
   // Aufgabenzeit, die für volle Punktzahl nötig ist (Sekunden pro richtige Aufgabe)
-  const PACE = { leicht: 4, mittel: 7, schwer: 10 };
-  const CAP = { leicht: 75, mittel: 100, schwer: 100 };
+  const PACE = { leicht: 4, mittel: 7, schwer: 10, test: 8.5 };
+  const CAP = { leicht: 75, mittel: 100, schwer: 100, test: 100 };
 
   Modules.register({
     id: 'rechnen', group: 'rechnen', title: 'Kopfrechnen', testMinutes: 3,
@@ -40,11 +41,7 @@
       'Ohne Taschenrechner und ohne Zettel.'
     ],
     tip: 'Rechne in Schritten (zum Beispiel 47 × 6 = 40 × 6 + 7 × 6) und lass dich von einer schwierigen Aufgabe nicht aufhalten. Leer lassen und Enter überspringt sie.',
-    options: [
-      { id: 'duration', label: 'Dauer', choices: [{ v: 60, label: '1 Min.' }, { v: 120, label: '2 Min.' }, { v: 180, label: '3 Min.' }] }
-    ],
-    defaults: { level: 'mittel', duration: 120 },
-    test: { level: 'mittel', duration: 180 },
+    test: { level: 'test', duration: 180 },
 
     run(root, cfg, done) {
       const level = cfg.level || 'mittel', duration = cfg.duration || 120;

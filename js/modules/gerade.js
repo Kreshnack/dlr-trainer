@@ -21,12 +21,7 @@
       'Die Aufgabe ist absichtlich eintönig. Es geht darum, über die ganze Zeit konzentriert zu bleiben.'
     ],
     tip: 'Schau nur auf die letzte Ziffer jeder Zahl. Gerade Ziffern sind 0, 2, 4, 6, 8.',
-    options: [
-      { id: 'pace', label: 'Tempo', choices: [{ v: 'langsam', label: 'Langsam' }, { v: 'normal', label: 'Normal' }, { v: 'schnell', label: 'Schnell' }] },
-      { id: 'duration', label: 'Dauer', choices: [{ v: 60, label: '1 Min.' }, { v: 90, label: '1,5 Min.' }, { v: 120, label: '2 Min.' }] }
-    ],
-    defaults: { pace: 'normal', duration: 90 },
-    test: { pace: 'normal', duration: 120 },
+    test: { pace: 'schnell', duration: 120 },
 
     run(root, cfg, done) {
       const step = PACE[cfg.pace || 'normal'], duration = cfg.duration || 90;

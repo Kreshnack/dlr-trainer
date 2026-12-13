@@ -19,12 +19,7 @@
       `Du hast ${LIVES} Leben. Ein Fehler kostet eins. Dann ist die Runde vorbei.`
     ],
     tip: 'Bilde Gruppen (zum Beispiel 3-8-1 und 4-9) und sprich sie leise mit. Das entlastet das Gedächtnis.',
-    options: [
-      { id: 'mode', label: 'Wiedergabe', choices: [{ v: 'vor', label: 'Vorwärts' }, { v: 'rueck', label: 'Rückwärts' }, { v: 'mix', label: 'Gemischt', sub: 'wie im Test' }] },
-      { id: 'tempo', label: 'Tempo', choices: [{ v: 1000, label: 'Langsam', sub: '1,0 s' }, { v: 800, label: 'Normal', sub: '0,8 s' }, { v: 600, label: 'Schnell', sub: '0,6 s' }] }
-    ],
-    defaults: { mode: 'vor', tempo: 800 },
-    test: { mode: 'mix', tempo: 800 },
+    test: { mode: 'mix', tempo: 700 },
 
     run(root, cfg, done) {
       const mode = cfg.mode || 'vor', tempo = cfg.tempo || 800;

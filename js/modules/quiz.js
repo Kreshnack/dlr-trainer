@@ -4,8 +4,6 @@
     Modules.register({
       id: def.id, group: 'wissen', title: def.title, testMinutes: def.testMinutes, blurb: def.blurb,
       rules: def.rules, tip: def.tip, _bank: def.bank,
-      options: [{ id: 'duration', label: 'Dauer', choices: [{ v: 180, label: '3 Min.' }, { v: 300, label: '5 Min.' }, { v: 420, label: '7 Min.' }] }],
-      defaults: { duration: 300 },
       test: { duration: def.testMinutes * 60 },
 
       run(root, cfg, done) {

@@ -10,11 +10,7 @@
       'Die Zeit beginnt erst, wenn du den Zeiger zum ersten Mal ins Feld bewegst.'
     ],
     tip: 'Steuere sanft und vorausschauend. Wer hektisch korrigiert, verliert das Ziel eher. Schau auf die Bewegungsrichtung des Rings, nicht nur auf seine aktuelle Position.',
-    options: [
-      { id: 'duration', label: 'Dauer', choices: [{ v: 45, label: '45 s' }, { v: 90, label: '90 s' }, { v: 120, label: '2 Min.' }] }
-    ],
-    defaults: { level: 'mittel', duration: 90 },
-    test: { level: 'mittel', duration: 90 },
+    test: { level: 'schwer', duration: 90 },
 
     run(root, cfg, done) {
       const level = cfg.level || 'mittel', duration = cfg.duration || 90;

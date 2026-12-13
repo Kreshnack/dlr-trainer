@@ -24,8 +24,6 @@
       'Gewertet werden richtige Markierungen, falsche Markierungen und übersehene Gruppen.'
     ],
     tip: 'Arbeite zeilenweise von links nach rechts und lass dich nicht von ähnlichen Gruppen (3 oder 5 Punkte) täuschen.',
-    options: [{ id: 'duration', label: 'Dauer', choices: [{ v: 60, label: '1 Min.' }, { v: 120, label: '2 Min.' }, { v: 180, label: '3 Min.' }] }],
-    defaults: { duration: 120 },
     test: { duration: 120 },
 
     run(root, cfg, done) {

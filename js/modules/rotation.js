@@ -63,11 +63,7 @@
       'Drehen ist hier nur in der Ebene erlaubt, also nicht umklappen.'
     ],
     tip: 'Such eine auffällige Stelle der Figur (zum Beispiel eine Ecke oder eine Lücke) und verfolge sie von der Ausgangsfigur zu jeder Antwort.',
-    options: [
-      { id: 'duration', label: 'Dauer', choices: [{ v: 90, label: '1,5 Min.' }, { v: 150, label: '2,5 Min.' }, { v: 210, label: '3,5 Min.' }] }
-    ],
-    defaults: { level: 'mittel', duration: 150 },
-    test: { level: 'mittel', duration: 180 },
+    test: { level: 'schwer', duration: 180 },
 
     run(root, cfg, done) {
       const level = cfg.level || 'mittel', duration = cfg.duration || 150;
