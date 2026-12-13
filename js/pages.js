@@ -59,7 +59,7 @@ function pageHome() {
     ['Ohne Konto', 'Du brauchst keine Anmeldung. Deine Ergebnisse bleiben nur in deinem Browser.', '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/>'],
     ['Auswertung mit Tipps', 'Nach jeder Runde siehst du Note, Fehler und einen Tipp, was du besser machen kannst.', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
     ['Kompletter Testmodus', `Alle Module hintereinander, ohne Zwischenergebnisse, etwa ${totalMin} Minuten mit Pause.`, '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/>'],
-    ['Echte Aufgabentypen', 'Kopfrechnen, Merkfähigkeit, Konzentration, Raumvorstellung, Tracking und Multitasking.', '<path d="M4 6h16M4 12h16M4 18h10"/>']
+    ['Echte Aufgabentypen', 'Kopfrechnen, Merkfähigkeit, Konzentration, Raumvorstellung, Instrumente, Tracking und Multitasking.', '<path d="M4 6h16M4 12h16M4 18h10"/>']
   ];
   const FAQ = [
     ['Sind das die echten Aufgaben des DLR?', 'Nein. Die echten Testaufgaben sind nicht öffentlich. Hier übst du die bekannten Aufgabentypen mit eigenen, selbst erstellten Aufgaben. Das ersetzt keine offizielle Vorbereitung.'],

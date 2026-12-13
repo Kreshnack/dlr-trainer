@@ -102,3 +102,11 @@
 @media (max-width: 640px) { .qopts { grid-template-columns: 1fr; } }
 
 .alisten { font: 500 1rem var(--body); color: var(--muted); display: inline-block; padding: 14px 0; }
+
+/* Instrumente */
+.instbox { margin: 10px auto 4px; }
+.inst { display: block; width: 100%; max-width: 230px; margin: 0 auto; }
+.instrow { display: flex; gap: 14px; justify-content: center; }
+.instrow .inst { max-width: 200px; margin: 0; }
+.rear { display: block; width: 100%; max-width: 150px; margin: 0 auto; }
+.inst text { font-family: var(--body); }

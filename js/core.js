@@ -118,10 +118,11 @@ const GROUPS = [
   { id: 'gedaechtnis', title: 'Gedächtnis' },
   { id: 'konzentration', title: 'Konzentration' },
   { id: 'raum', title: 'Raumvorstellung' },
+  { id: 'instrumente', title: 'Instrumente' },
   { id: 'psychomotorik', title: 'Psychomotorik & Multitasking' },
   { id: 'wissen', title: 'Wissen & Sprache' }
 ];
-const TEST_ORDER = ['rechnen', 'logik', 'merken', 'nback', 'gerade', 'bourdon', 'wuerfel', 'rotation', 'tracking', 'multitask', 'physik', 'englisch'];
+const TEST_ORDER = ['rechnen', 'logik', 'merken', 'nback', 'gerade', 'bourdon', 'wuerfel', 'rotation', 'instrumente', 'horizont', 'tracking', 'multitask', 'physik', 'englisch'];
 
 const Modules = {
   list: [],
@@ -141,6 +142,8 @@ const ICONS = {
   bourdon: '<circle cx="6" cy="6" r="1.5"/><circle cx="12" cy="6" r="1.5"/><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/><circle cx="12" cy="18" r="1.5"/><circle cx="18" cy="18" r="1.5"/>',
   wuerfel: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
   rotation: '<path d="M20 12a8 8 0 11-2.7-6"/><path d="M20 4v5h-5"/>',
+  instrumente: '<circle cx="12" cy="12" r="9"/><path d="M12 12l4-5"/><path d="M12 3.5v2M20.5 12h-2M12 20.5v-2M3.5 12h2"/>',
+  horizont: '<circle cx="12" cy="12" r="9"/><path d="M3.5 14l17-4M9 12h6"/>',
   tracking: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
   multitask: '<rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1"/><rect x="3" y="13" width="18" height="7" rx="1"/>',
   physik: '<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>',

@@ -313,3 +313,5 @@ main { flex: 1; outline: none; }
   [data-reveal] { opacity: 1; transform: none; }
 }
 .foot-note { max-width: none !important; }
+
+.t-inst { height: 100%; display: grid; place-items: center; padding: 6px 0; } .t-inst .inst { width: auto; height: 88%; max-width: none; }

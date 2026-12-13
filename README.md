@@ -18,6 +18,7 @@ Alle Aufgaben sind **selbst erstellt** und im Stil der bekannten Testbereiche ge
 | Gedächtnis | Merkfähigkeit (Zahlenfolgen vor-/rückwärts) · N-Back |
 | Konzentration | Gerade/Ungerade · Bourdon |
 | Raumvorstellung | Würfelnetze · Figuren drehen |
+| Instrumente | Instrumente lesen (Höhenmesser, Fahrtmesser, Kurskreisel, Steigrate, Rechnen mit Werten) · Fluglage (künstlicher Horizont) |
 | Psychomotorik | Tracking · Multitasking (Tracking + Instrumente + Audio) |
 | Wissen & Sprache | Physik & Technik (111 Fragen) · Englisch (110 Fragen) |
 
