@@ -153,3 +153,11 @@
 .owt-dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,.4); }
 .owt-dots i.f { background: var(--amber); border-color: var(--amber); }
 .t-clocks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 150px; } .t-clocks svg { width: 100%; height: auto; }
+
+/* Instrumentenkoordination: Klickknöpfe unter jedem Instrument */
+.dial { cursor: default; }
+.dial:hover { background: rgba(255,255,255,.04); }
+.dctl { display: flex; gap: 10px; width: 100%; justify-content: center; margin-top: 4px; }
+.dbtn { flex: 1; max-width: 120px; font: 700 1.5rem var(--body); color: #fff; background: rgba(255,255,255,.1); border: 1.5px solid rgba(255,255,255,.3); border-radius: 10px; padding: 10px 0; cursor: pointer; user-select: none; -webkit-user-select: none; transition: background .1s, transform .1s; }
+.dbtn:hover { background: rgba(255,255,255,.2); }
+.dbtn:active { background: var(--amber); color: #0b141f; transform: scale(.96); }
