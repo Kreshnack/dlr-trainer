@@ -106,3 +106,15 @@
 .rear { display: block; width: 100%; max-width: 150px; margin: 0 auto; }
 .inst text { font-family: var(--body); }
 @media (max-width: 560px) { .dials { grid-template-columns: 1fr 1fr; } .dial:last-child { grid-column: 1 / -1; max-width: 52%; justify-self: center; width: 100%; } }
+
+/* Instrumenten-Panel */
+.panelgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 640px; margin: 10px auto 0; }
+.pd { position: relative; background: rgba(255,255,255,.04); border-radius: 12px; padding: 6px; }
+.pd > span { position: absolute; left: 10px; top: 6px; font: 700 1.2rem var(--body); color: var(--amber); z-index: 1; }
+.pd .inst { max-width: 150px; }
+@media (max-width: 520px) { .panelgrid { grid-template-columns: repeat(2, 1fr); } }
+
+/* Kurvenzählen */
+.wfgbox { margin: 4px auto; max-width: 400px; background: rgba(255,255,255,.04); border-radius: 12px; padding: 8px; }
+.wfg { display: block; width: 100%; }
+#opts.m-opts{display:grid;grid-template-columns:repeat(4,1fr)}

@@ -76,5 +76,19 @@ const Instr = (() => {
     return wrap(s + hub, 'Schubanzeige');
   }
 
-  return { altimeter, asi, heading, vsi, thrust };
+  /* Freies Rundinstrument mit eigener Skala: 0 bis max auf 270 Grad, 50 kleine Teilstriche, Zahlen alle max/10 */
+  const dialAngle = (v, max) => -135 + v / max * 270;
+  function dial(max, value, opt = {}) {
+    const light = opt.face === 'light', fg = light ? '#16222f' : '#dfe8f2', bg = light ? '#f2f5f8' : '#0b141f';
+    const unit = max / 50;
+    let s = '';
+    for (let i = 0; i <= 50; i++) { const maj = i % 5 === 0, a = dialAngle(i * unit, max); s += line(pt(a, maj ? 80 : 90), pt(a, 100), maj ? 3 : 1.3, fg); }
+    for (let i = 0; i <= 10; i++) s += text(pt(dialAngle(i * max / 10, max), 62), String(Math.round(i * max / 10)), max >= 100 ? 14 : 16, fg);
+    s += hand(dialAngle(value, max), 88, 4.2, '#f2a900', 18);
+    const frame = opt.shape === 'square'
+      ? `<rect x="6" y="6" width="208" height="208" rx="26" fill="${bg}" stroke="#3a5069" stroke-width="4"/>`
+      : `<circle cx="110" cy="110" r="106" fill="${bg}" stroke="#3a5069" stroke-width="4"/>`;
+    return `<svg viewBox="0 0 220 220" class="inst" role="img" aria-label="Zeigerinstrument">${frame}${s}<circle cx="110" cy="110" r="7" fill="${fg}"/></svg>`;
+  }
+  return { altimeter, asi, heading, vsi, thrust, dial };
 })();

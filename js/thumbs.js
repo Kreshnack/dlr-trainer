@@ -19,6 +19,8 @@ const Thumbs = (() => {
     wuerfel: cube,
     rotation: `<div class="t-row">${shape([[0, 0], [1, 0], [1, 1], [2, 1]])}${shape([[0, 1], [1, 1], [1, 0], [2, 0]], '#8fb6dc')}</div>`,
     instrumente: `<div class="t-inst">${Instr.altimeter(3480)}</div>`,
+    wfg: `<svg viewBox="0 0 160 90" width="170" height="96"><path d="M20 70 H70 V40 H110 V62 H140 V25" fill="none" stroke="#cfe3f7" stroke-width="5" stroke-linejoin="round"/><circle cx="20" cy="70" r="6" fill="#4fe0a0"/><path d="M133 30 L140 16 L147 30 Z" fill="#f2a900"/></svg>`,
+    panel: `<div class="t-inst">${Instr.dial(200, 130)}</div>`,
     tracking: `<svg viewBox="0 0 120 70" width="150" height="88"><circle cx="76" cy="32" r="17" fill="rgba(242,169,0,.14)" stroke="#f2a900" stroke-width="3"/><circle cx="76" cy="32" r="2.5" fill="#f2a900"/><g stroke="#5cc8ff" stroke-width="2"><path d="M44 40h18M53 31v18"/></g></svg>`,
     multitask: `<div class="t-bars"><i style="width:62%"></i><i style="width:38%"></i><i style="width:75%"></i></div><div class="t-sub">Tracking · Instrumente · Audio</div>`,
     physik: `<div class="t-big">F = m · a</div><div class="t-sub">Mechanik, Druck, Strömung</div>`,
