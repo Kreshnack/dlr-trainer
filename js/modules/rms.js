@@ -4,7 +4,7 @@
   const N = 12, GAP = 900;
 
   function makeTask(k) {
-    const len = rnd(k + 2, k + 6), d = [];
+    const len = rnd(k, k + 7), d = [];   // zufällig viele Ziffern vorweg, auch gar keine
     for (let i = 0; i < len; i++) { let x; do { x = rnd(0, 9); } while (i && x === d[i - 1]); d.push(x); }
     return { digits: d, k, ans: d.slice(-k).reverse().join(''), key: d.join('') };
   }
@@ -13,10 +13,10 @@
     id: 'rms', group: 'zahlen', title: 'Zahlengedächtnis', testMinutes: 5, _make: makeTask,
     blurb: 'Ein Zahlenstrom wird vorgelesen. Du merkst dir immer die letzten Ziffern und nennst sie rückwärts.',
     rules: [
-      `Du hörst ${N} Mal eine Folge einzelner Ziffern, etwa eine pro 0,9 Sekunden. Die Länge der Folge ist jedes Mal anders.`,
+      `Du hörst ${N} Mal eine Folge einzelner Ziffern, etwa eine pro Sekunde. Die Länge der Folge ist zufällig: Manchmal kommen zuerst viele Ziffern, manchmal gleich nur die gefragten.`,
       'Am Ende der Folge tippst du die letzten Ziffern in umgekehrter Reihenfolge ein. Zuerst die allerletzte Ziffer, dann die davor und so weiter.',
       'In den ersten 6 Durchgängen sind es die letzten 4 Ziffern, danach die letzten 5.',
-      'Du weißt nicht, wann die Folge endet. Halte also immer die jeweils letzten Ziffern bereit. Kopfhörer sind hilfreich.'
+      'Du weißt nicht, wann die Folge endet. Halte also immer die jeweils letzten Ziffern bereit. Erst wenn die Folge zu Ende ist, erscheint das Eingabefeld. Kopfhörer sind hilfreich.'
     ],
     tip: 'Sprich die letzten Ziffern leise im Takt nach und lass die älteste jeweils fallen. Beim Abruf liest du dann einfach rückwärts ab.',
     extra: Sound.testHtml,
@@ -33,24 +33,35 @@
         <div class="m-hint" id="hint"></div></div>`;
       const $ = (s) => root.querySelector(s), input = $('#ans');
 
+      let cancel = null, heardAny = false;
+      function prompt() {
+        if (over) return;
+        $('#q').textContent = '?'; $('#ctx').textContent = `Die letzten ${task.k} Ziffern, rückwärts:`; $('#hint').textContent = 'Enter = bestätigen';
+        input.disabled = false; input.focus();
+      }
+      /* Die Ziffern werden nacheinander gesprochen. Das Eingabefeld erscheint erst, wenn die letzte Ziffer fertig gesprochen ist. */
+      function playDigits(j) {
+        if (over) return;
+        if (j >= task.digits.length) { tm = setTimeout(prompt, noSpeech ? 300 : 500); return; }
+        const d = task.digits[j];
+        if (noSpeech) {
+          $('#q').textContent = d;
+          tm = setTimeout(() => { $('#q').textContent = ''; tm = setTimeout(() => playDigits(j + 1), 250); }, GAP - 250);
+          return;
+        }
+        cancel = Sound.sayThen(String(d), 1.2, (ok) => {
+          if (over) return;
+          if (!ok && !heardAny) { noSpeech = true; playDigits(j); return; }   // kein Ton: Ziffern stattdessen anzeigen
+          heardAny = true;
+          tm = setTimeout(() => playDigits(j + 1), 380);
+        }, 2500);
+      }
       function next() {
         if (st.i >= N) return finish();
         task = Store.fresh('rms', () => makeTask(st.i < 6 ? 4 : 5), t => t.key);
         $('#n').textContent = (st.i + 1) + ' / ' + N; input.value = ''; input.disabled = true;
-        $('#q').textContent = noSpeech ? '' : '🔊'; $('#ctx').textContent = 'Zuhören …';
-        $('#hint').textContent = `Gleich folgen die Ziffern. Gefragt: die letzten ${task.k}, rückwärts.`;
-        let j = 0;
-        tm = setTimeout(function tick() {
-          if (over) return;
-          if (j >= task.digits.length) {
-            $('#q').textContent = '?'; $('#ctx').textContent = `Die letzten ${task.k} Ziffern, rückwärts:`; $('#hint').textContent = 'Enter = bestätigen';
-            input.disabled = false; input.focus(); return;
-          }
-          const d = task.digits[j++];
-          if (noSpeech) $('#q').textContent = d; else Sound.speak(String(d), 1.2);
-          if (noSpeech) tm = setTimeout(() => { $('#q').textContent = ''; tm = setTimeout(tick, 250); }, GAP - 250);
-          else tm = setTimeout(tick, GAP);
-        }, 1200);
+        $('#q').textContent = noSpeech ? '' : '🔊'; $('#ctx').textContent = 'Zuhören …'; $('#hint').textContent = '';
+        tm = setTimeout(() => playDigits(0), 1200);
       }
       $('#form').addEventListener('submit', (e) => {
         e.preventDefault(); if (input.disabled) return;
@@ -68,7 +79,7 @@
         });
       }
       next();
-      return () => { over = true; clearTimeout(tm); Sound.stop(); };
+      return () => { over = true; clearTimeout(tm); if (cancel) cancel(); Sound.stop(); };
     }
   });
 })();

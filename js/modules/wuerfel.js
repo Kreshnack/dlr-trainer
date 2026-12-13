@@ -113,20 +113,21 @@
     else wrong = [...take(mirror, 2), ...take(other, 1)];
     for (const pool of [mirror, other, withOpp]) { while (wrong.length < 3) { const t = pool.find(x => !wrong.includes(x)); if (!t) break; wrong.push(t); } }
     const options = shuffle([{ t: correct, ok: true }, ...wrong.slice(0, 3).map(t => ({ t, ok: false }))]);
-    return { cells, perm, options, answer: options.findIndex(o => o.ok), validCount: validSet.size, correct };
+    const pat = [0, 1, 2, 3, 4, 5].map(n => dotPts(n + 1, (x, y) => [x, y], 11.5));   // feste Punktverteilung je Seite, überall gleich
+    return { cells, perm, pat, options, answer: options.findIndex(o => o.ok), validCount: validSet.size, correct };
   }
 
   /* ---- Zeichnen ---- */
   function netSvg(task) {
     const rows = Math.max(...task.cells.map(c => c[0])) + 1, cols = Math.max(...task.cells.map(c => c[1])) + 1, s = 46, pad = 4;
-    const g = task.cells.map(([r, c], i) => `<g transform="translate(${pad + c * s},${pad + r * s}) scale(${s / 40})"><rect width="40" height="40" fill="#1b3552" stroke="#7f98b5" stroke-width="1"/>${dotPts(task.perm[i] + 1, (x, y) => [x, y], 11).map(d => `<circle cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="4.2" fill="#fff"/>`).join('')}</g>`).join('');
+    const g = task.cells.map(([r, c], i) => `<g transform="translate(${pad + c * s},${pad + r * s}) scale(${s / 40})"><rect width="40" height="40" fill="#1b3552" stroke="#7f98b5" stroke-width="1"/>${task.pat[task.perm[i]].map(d => `<circle cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="4.2" fill="#fff"/>`).join('')}</g>`).join('');
     return `<svg class="net" viewBox="0 0 ${cols * s + pad * 2} ${rows * s + pad * 2}" style="max-width:${cols * s * 1.25}px" aria-label="Würfelnetz">${g}</svg>`;
   }
-  function cubeSvg(t) {
+  function cubeSvg(t, pat) {
     const s = 52, h = 0.866 * s;
     const face = (P0, A, B, sym, fill) => {
       const pts = [P0, [P0[0] + A[0], P0[1] + A[1]], [P0[0] + A[0] + B[0], P0[1] + A[1] + B[1]], [P0[0] + B[0], P0[1] + B[1]]].map(p => p.map(v => v.toFixed(1)).join(',')).join(' ');
-      return `<polygon points="${pts}" fill="${fill}" stroke="#08111c" stroke-width="2" stroke-linejoin="round"/>${dotPts(sym + 1, (x, y) => [P0[0] + A[0] * x / 40 + B[0] * y / 40, P0[1] + A[1] * x / 40 + B[1] * y / 40], 9).map(d => `<circle cx="${d.P[0].toFixed(1)}" cy="${d.P[1].toFixed(1)}" r="3.3" fill="#fff"/>`).join('')}`;
+      return `<polygon points="${pts}" fill="${fill}" stroke="#08111c" stroke-width="2" stroke-linejoin="round"/>${pat[sym].map(d => `<circle cx="${(P0[0] + A[0] * d.x / 40 + B[0] * d.y / 40).toFixed(1)}" cy="${(P0[1] + A[1] * d.x / 40 + B[1] * d.y / 40).toFixed(1)}" r="3.3" fill="#fff"/>`).join('')}`;
     };
     return `<svg viewBox="-62 -62 124 124" class="cube" aria-hidden="true">
       ${face([-h, -s / 2], [h, -s / 2], [h, s / 2], t[0], '#2d5380')}
@@ -139,15 +140,15 @@
 
   Modules.register({
     id: 'wuerfel', group: 'raum', title: 'Würfelnetze', testMinutes: 4,
-    _fold: fold, _nets: NETS, _make: makeTask, _rot: ROT,
+    _fold: fold, _nets: NETS, _make: makeTask, _rot: ROT, _net: (t) => netSvg(t), _cube: (o, t) => cubeSvg(o, t.pat),
     blurb: 'Räumliches Vorstellungsvermögen: Ein Würfelnetz im Kopf zusammenfalten und den passenden Würfel erkennen.',
     rules: [
-      'Links siehst du ein ausgebreitetes Würfelnetz mit sechs Seiten, die 1 bis 6 Punkte tragen. Die Punkte sind außen auf dem Würfel. Ihre Lage ist beliebig, nur die Anzahl zählt.',
+      'Links siehst du ein ausgebreitetes Würfelnetz mit sechs Seiten, die 1 bis 6 Punkte tragen. Die Punkte sind außen auf dem Würfel. Sie sind auf jeder Seite unregelmäßig verteilt, auf dem Netz und auf den Würfeln siehst du aber dieselbe Verteilung. Entscheidend ist die Anzahl.',
       'Stell dir vor, du faltest das Netz zu einem Würfel.',
       'Wähle den Würfel, der aus diesem Netz entstehen kann. Der Würfel darf dabei beliebig gedreht sein.',
       'Es sind jeweils drei sichtbare Seiten gezeigt: oben, links und rechts.'
     ],
-    tip: 'Suche zuerst Seiten, die im Netz gegenüberliegen (durch eine Zelle getrennt in einer Reihe). Die können nie zusammen sichtbar sein. Dann prüfst du, welche Seiten an einer Ecke zusammenstoßen und in welcher Reihenfolge. Die Lage der Punkte spielt keine Rolle, nur ihre Anzahl.',
+    tip: 'Suche zuerst Seiten, die im Netz gegenüberliegen (durch eine Zelle getrennt in einer Reihe). Die können nie zusammen sichtbar sein. Dann prüfst du, welche Seiten an einer Ecke zusammenstoßen und in welcher Reihenfolge. Erkenne die Seiten an der Anzahl der Punkte und an ihrer Verteilung.',
     test: { level: 'schwer', duration: 240 },
 
     run(root, cfg, done) {
@@ -166,7 +167,7 @@
       function next() {
         st.task = Store.fresh('wuerfel', () => makeTask(level), t => t.cells.map(c => c.join('')).join('|') + ':' + t.perm.join(''));
         $('#net').innerHTML = netSvg(st.task);
-        $('#opts').innerHTML = st.task.options.map((o, i) => `<button class="cubebtn" type="button" data-i="${i}"><span class="k">${i + 1}</span>${cubeSvg(o.t)}</button>`).join('');
+        $('#opts').innerHTML = st.task.options.map((o, i) => `<button class="cubebtn" type="button" data-i="${i}"><span class="k">${i + 1}</span>${cubeSvg(o.t, st.task.pat)}</button>`).join('');
         st.t0 = performance.now(); locked = false;
       }
       function choose(i) {
