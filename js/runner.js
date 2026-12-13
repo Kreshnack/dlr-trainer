@@ -48,7 +48,12 @@ const Runner = (() => {
       const right = answered ? (ok !== undefined ? ok : spec.isRight(st.task, idx)) : false;
       st.res.push({ task: st.task, idx, ok: right, t, answered });
       if (answered) { st.answered++; $('#c').textContent = st.answered; if (spec.mark) spec.mark(idx, root); }
-      to = setTimeout(next, answered ? 220 : 120);
+      if (spec.gap) {   // Countdown bis zur nächsten Aufgabe
+        const b = $('#body'), ov = document.createElement('div'); let n = Math.round(spec.gap / 1000);
+        b.style.position = 'relative'; ov.className = 'gapov'; b.appendChild(ov);
+        const tick = () => { ov.innerHTML = `<small>Weiter in</small><b>${n}</b>`; n--; if (n >= 0) to2 = setTimeout(tick, 1000); };
+        tick(); to = setTimeout(() => { ov.remove(); next(); }, spec.gap);
+      } else to = setTimeout(next, answered ? 220 : 120);
     }
     const onClick = (e) => { if (!st.open || !spec.pick) return; const i = spec.pick(e.target); if (i !== undefined && i !== null && i >= 0) choose(i); };
     const onKey = (e) => {

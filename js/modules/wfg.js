@@ -55,7 +55,7 @@
   }
 
   Modules.register({
-    id: 'wfg', group: 'raum', title: 'Kurvenzählen', testMinutes: 4, _make: makeTask, _route: makeRoute,
+    id: 'wfg', group: 'raum', title: 'Kurvenzählen', testMinutes: 5, _make: makeTask, _route: makeRoute,
     blurb: 'Räumliche Orientierung: Links- oder Rechtskurven einer Route zählen, so wie die Fahrenden sie erleben.',
     rules: [
       'Du siehst eine Linie mit schrägen Abschnitten. Sie beginnt einfach irgendwo, der gelbe Pfeil zeigt das Ende und die Richtung.',
@@ -69,7 +69,7 @@
 
     run(root, cfg, done) {
       return Runner.mc(root, {
-        n: N_TASKS, limit: LIMIT, read: { ms: READ_MS, leave(t, $) { $('#fig').style.visibility = 'hidden'; } },
+        n: N_TASKS, limit: LIMIT, gap: 2000, read: { ms: READ_MS, leave(t, $) { $('#fig').style.visibility = 'hidden'; } },
         layout: `<div class="qtext" id="q" style="min-height:1.2em"></div><div class="wfgbox" id="fig"></div>
           <div class="m-opts wfgopts" id="opts" style="max-width:560px;margin-left:auto;margin-right:auto;visibility:hidden"></div><div class="m-hint" id="hint"></div>`,
         open(t, $) { $('#opts').style.visibility = 'visible'; $('#hint').textContent = 'Anklicken oder Tasten 1–4 (von links nach rechts)'; },
