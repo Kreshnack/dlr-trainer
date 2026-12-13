@@ -17,8 +17,9 @@ const Instr = (() => {
   const hub = '<circle cx="110" cy="110" r="7" fill="#dfe8f2" stroke="#0b141f" stroke-width="2"/>';
 
   /* Höhenmesser: kurzer Zeiger = Tausender (ein Umlauf = 10.000 ft), langer Zeiger = Hunderter (ein Umlauf = 1.000 ft) */
-  function altimeter(alt) {
+  function altimeter(alt, band) {
     let s = '';
+    if (band) { const a1 = (((band.lo % 1000) + 1000) % 1000) / 1000 * 360; s += arc(a1, a1 + (band.hi - band.lo) / 1000 * 360, 95, BAND, 8); }
     for (let i = 0; i < 50; i++) { const a = i * 7.2, maj = i % 5 === 0; s += line(pt(a, maj ? 82 : 91), pt(a, 100), maj ? 3 : 1.4); }
     for (let n = 0; n < 10; n++) s += text(pt(n * 36, 66), String(n), 22);
     s += text([110, 84], 'HÖHE', 11, '#8fa6bf') + text([110, 97], 'ft', 10, '#8fa6bf');

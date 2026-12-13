@@ -17,7 +17,7 @@ const Thumbs = (() => {
     wuerfel: cube,
     wfg: `<svg viewBox="0 0 160 90" width="170" height="96"><path d="M20 70 H70 V40 H110 V62 H140 V25" fill="none" stroke="#cfe3f7" stroke-width="5" stroke-linejoin="round"/><circle cx="20" cy="70" r="6" fill="#4fe0a0"/><path d="M133 30 L140 16 L147 30 Z" fill="#f2a900"/></svg>`,
     panel: `<div class="t-inst">${Instr.dial(200, 130)}</div>`,
-    multitask: `<div class="t-bars"><i style="width:62%"></i><i style="width:38%"></i><i style="width:75%"></i></div><div class="t-sub">Tracking · Instrumente · Audio</div>`,
+    multitask: `<div class="t-bars"><i style="width:62%"></i><i style="width:38%"></i><i style="width:75%"></i></div><div class="t-sub">Fahrt · Kurs · Höhe · Audio</div>`,
     physik: `<div class="t-big">F = m · a</div><div class="t-sub">Mechanik, Druck, Strömung</div>`,
     englisch: `<div class="t-mid t-q">“Cleared for take-off”</div><div class="t-sub">Aviation English</div>`
   };

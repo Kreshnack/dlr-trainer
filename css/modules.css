@@ -127,3 +127,11 @@
 @media (max-width: 640px) { .qopts { grid-template-columns: minmax(0, 1fr); } .qopts .m-opt { padding: 12px 10px; } .qtext { margin-top: 14px; } }
 
 .wfgopts { grid-template-columns: repeat(4, 1fr); }
+
+/* Instrumentenkoordination */
+.audio .arule { text-align: center; font: 600 1.15rem var(--body); color: #e8ecf0; padding: 4px 0 8px; }
+.audio .arule kbd { font: 700 .9rem var(--body); border-radius: 4px; padding: 1px 8px; color: #fff; }
+.audio .arule kbd.g { background: #1f9d63; } .audio .arule kbd.r { background: #c4342d; }
+.audio .arule .new { color: var(--amber); font-size: .85rem; margin-left: 8px; }
+.dials { max-width: 960px; margin-left: auto; margin-right: auto; }
+.audio { max-width: 960px; margin-left: auto; margin-right: auto; }

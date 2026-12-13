@@ -23,7 +23,7 @@ Es gibt nur Aufgaben, die laut Bewerberberichten im echten Test vorkommen (inoff
 | PPT Würfelklappen | Würfelnetze |
 | WFG Kurvenzählen | Kurvenzählen |
 | OWT Zeigerinstrumente | Instrumenten-Panel |
-| MIC Instrumentenkoordination | Instrumentenkoordination (Tracking + Instrumente + Audio) |
+| MIC Instrumentenkoordination | Instrumentenkoordination (Fahrt/Kurs/Höhe halten + Hörregel) |
 | TVT Technik/Physik | Physik & Technik (111 Fragen) |
 | ENS Englisch | Englisch (110 Fragen) |
 

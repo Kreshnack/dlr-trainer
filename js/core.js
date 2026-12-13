@@ -198,16 +198,16 @@ const Sound = {
     return () => { fin = true; clearTimeout(tm); clearTimeout(tm2); try { speechSynthesis.cancel(); } catch (e) { /* ignorieren */ } };
   },
   testHtml: '<div class="opt"><span class="opt-l">Ton</span><button type="button" class="btn btn-outline" id="soundtest">Ton testen</button> <span class="small" id="soundmsg"></span></div>',
-  bindTest(root) {
+  bindTest(root, phrase = 'Dreiundzwanzig plus fünfzehn') {
     const btn = root.querySelector('#soundtest'), msg = root.querySelector('#soundmsg');
     if (!btn) return;
     btn.addEventListener('click', () => {
       this.pickVoice();
       if (!this.speechOk) { msg.textContent = 'Dein Browser kann keine Sprache ausgeben. Die Aufgaben werden dann als Text gezeigt.'; return; }
       msg.textContent = 'Ton wird abgespielt …';
-      this.sayThen('Dreiundzwanzig plus fünfzehn', 0.95, (ok) => {
+      this.sayThen(phrase, 0.95, (ok) => {
         msg.textContent = ok
-          ? 'Hast du „Dreiundzwanzig plus fünfzehn“ gehört? Wenn nicht: Lautstärke und Ausgabegerät prüfen.'
+          ? 'Hast du den Satz gehört? Wenn nicht: Lautstärke und Ausgabegerät prüfen.'
           : 'Es kam kein Ton an' + (this.voice ? '. Prüfe Lautstärke und Ausgabegerät.' : ': Auf diesem Gerät ist keine deutsche Stimme installiert (Windows: Einstellungen, Zeit und Sprache, Sprache, Deutsch hinzufügen). Bis dahin werden die Aufgaben als Text gezeigt.');
       });
     });
