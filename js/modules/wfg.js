@@ -53,7 +53,7 @@
     rules: [
       'Du siehst eine Route. Der grüne Punkt ist der Start, der gelbe Pfeil das Ziel.',
       'Stell dir vor, du fährst die Route vom Start zum Ziel. Gezählt werden die Kurven aus deiner Sicht, nicht die auf dem Bild.',
-      'Gefragt wird nach Linkskurven oder nach Rechtskurven. Wähle die richtige Anzahl (Tasten 1 bis 4).',
+      'Oben steht ein großes L (Linkskurven zählen) oder ein großes R (Rechtskurven zählen). Wähle die richtige Anzahl.',
       'Falsche Antworten kosten Punkte. Die Routen werden zufällig erzeugt und wiederholen sich nicht.'
     ],
     tip: 'Fahre die Route mit dem Finger nach und zähle laut nur die gefragte Kurvenart. Achte darauf, dass sich links und rechts mit der Fahrtrichtung ändern, nicht mit dem Bild.',
@@ -67,15 +67,15 @@
         <div class="m-hud"><div class="m-box"><b id="t">${U.fmtTime(duration)}</b><span>Zeit</span></div>
         <div class="m-box"><b id="c" class="good">0</b><span>Richtig</span></div><div class="m-box"><b id="w" class="bad">0</b><span>Falsch</span></div></div>
         <div class="m-bar" id="bar"><i></i></div>
-        <div class="m-center"><div class="qtext" id="q" style="min-height:2.6em"></div><div class="wfgbox" id="fig"></div>
-        <div class="m-opts" id="opts" style="max-width:560px;margin-left:auto;margin-right:auto"></div><div class="m-hint">Tasten 1–4 oder anklicken</div></div>`;
+        <div class="m-center"><div class="qtext" id="q" style="min-height:1.2em"></div><div class="wfgbox" id="fig"></div>
+        <div class="m-opts" id="opts" style="max-width:560px;margin-left:auto;margin-right:auto"></div><div class="m-hint">Anklicken oder Tasten 1–4 (von links nach rechts)</div></div>`;
       const $ = (s) => root.querySelector(s);
       const endAt = performance.now() + duration * 1000;
       function next() {
         st.task = Store.fresh('wfg', makeTask, t => t.key);
-        $('#q').innerHTML = `<span>Wie viele <b style="color:var(--amber)">${st.task.askLeft ? 'Linkskurven' : 'Rechtskurven'}</b> fährst du vom Start bis zum Ziel?</span>`;
+        $('#q').innerHTML = `<span style="font-size:3.2rem;font-weight:800;color:var(--amber);line-height:1">${st.task.askLeft ? 'L' : 'R'}</span>`;
         $('#fig').innerHTML = svg(st.task.route);
-        $('#opts').innerHTML = st.task.opts.map((o, i) => `<button class="m-opt" type="button" data-i="${i}"><span class="k">${i + 1}</span><span>${o}</span></button>`).join('');
+        $('#opts').innerHTML = st.task.opts.map((o, i) => `<button class="m-opt" type="button" data-i="${i}"><span style="width:100%;text-align:center;font-size:1.4rem">${o}</span></button>`).join('');
         st.t0 = performance.now(); locked = false;
       }
       function choose(i) {
