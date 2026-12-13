@@ -35,6 +35,8 @@
       'Ohne Zettel und ohne Taschenrechner. Falsche Antworten kosten Punkte. Kopfhörer sind hilfreich.'
     ],
     tip: 'Behalte nur das Zwischenergebnis im Kopf, nicht die ganze Aufgabe. Rechne beim Zuhören schon mit, statt zu warten, bis alles gesagt ist.',
+    extra: Sound.testHtml,
+    afterIntro(root) { Sound.bindTest(root); },
     test: {},
 
     run(root, cfg, done) {
@@ -57,7 +59,7 @@
         $('#q').textContent = '🔊'; $('#ctx').textContent = 'Hör gut zu …';
         cancel = Sound.sayThen(st.task.text, 0.95, (ok) => {
           if (over) return;
-          if (!ok) { fallback = true; $('#q').textContent = st.task.shown; $('#ctx').textContent = 'Kein Ton verfügbar: Die Aufgabe wird kurz als Text gezeigt.'; setTimeout(() => { if (!over) { $('#q').textContent = '?'; } }, 4000); }
+          if (!ok) { fallback = true; $('#q').textContent = st.task.shown; $('#ctx').textContent = 'Kein Ton angekommen: Die Aufgabe steht als Text da. Im Test hörst du sie nur.'; }
           else $('#q').textContent = '?';
           start();
         });

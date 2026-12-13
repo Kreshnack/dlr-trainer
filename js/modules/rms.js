@@ -19,6 +19,8 @@
       'Du weißt nicht, wann die Folge endet. Halte also immer die jeweils letzten Ziffern bereit. Kopfhörer sind hilfreich.'
     ],
     tip: 'Sprich die letzten Ziffern leise im Takt nach und lass die älteste jeweils fallen. Beim Abruf liest du dann einfach rückwärts ab.',
+    extra: Sound.testHtml,
+    afterIntro(root) { Sound.bindTest(root); },
     test: {},
 
     run(root, cfg, done) {

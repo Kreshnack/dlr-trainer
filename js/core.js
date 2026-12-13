@@ -150,6 +150,7 @@ const icon = (id, size = 24) =>
 const Sound = {
   ctx: null,
   speechOk: 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined',
+  _init: (() => { try { if ('speechSynthesis' in window) { speechSynthesis.onvoiceschanged = () => Sound.pickVoice(); speechSynthesis.getVoices(); } } catch (e) { /* ignorieren */ } })(),
   beep(freq = 880, ms = 120, vol = 0.12) {
     try {
       this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
@@ -160,29 +161,56 @@ const Sound = {
       o.start(); o.stop(this.ctx.currentTime + ms / 1000);
     } catch (e) { /* kein Ton möglich */ }
   },
+  voice: null, held: [],
+  pickVoice() {
+    try {
+      const vs = speechSynthesis.getVoices() || [];
+      this.voice = vs.find(v => /^de(-|_)DE/i.test(v.lang)) || vs.find(v => /^de/i.test(v.lang)) || null;
+    } catch (e) { this.voice = null; }
+    return this.voice;
+  },
+  /* Eine Äußerung sprechen. Die Äußerung wird festgehalten (Chrome verliert sie sonst teils und bleibt stumm). */
+  utter(text, rate, on) {
+    try { speechSynthesis.resume(); } catch (e) { /* ignorieren */ }
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'de-DE'; u.rate = rate || 1; u.volume = 1;
+    const v = this.voice || this.pickVoice(); if (v) u.voice = v;
+    this.held.push(u); if (this.held.length > 40) this.held.shift();
+    if (on) { u.onstart = on.start; u.onend = on.end; u.onerror = on.error; }
+    speechSynthesis.speak(u);
+    return u;
+  },
   speak(text, rate = 1.0) {
     if (!this.speechOk) return false;
-    try {
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'de-DE'; u.rate = rate; u.volume = 1;
-      speechSynthesis.speak(u);
-      return true;
-    } catch (e) { return false; }
+    try { this.utter(text, rate); return true; } catch (e) { return false; }
   },
-  /* Spricht text und ruft cb auf, wenn fertig (oder nach spätestens maxMs). Gibt Abbruchfunktion zurück. cb(false) wenn keine Sprache möglich. */
-  sayThen(text, rate, cb, maxMs = 15000) {
-    let fin = false, tm = null;
-    const end = (ok) => { if (fin) return; fin = true; clearTimeout(tm); cb(ok); };
+  /* Spricht text und ruft cb(ok) auf, wenn fertig. ok=false: Es ist kein Ton angekommen (keine Stimme oder blockiert). Gibt Abbruchfunktion zurück. */
+  sayThen(text, rate, cb, maxMs = 20000) {
+    let fin = false, started = false, tm = null, tm2 = null;
+    const end = (ok) => { if (fin) return; fin = true; clearTimeout(tm); clearTimeout(tm2); cb(ok); };
     if (!this.speechOk) { setTimeout(() => end(false), 0); return () => { fin = true; }; }
     try {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'de-DE'; u.rate = rate || 1; u.volume = 1;
-      u.onend = () => end(true); u.onerror = () => end(false);
-      tm = setTimeout(() => end(true), maxMs);
-      speechSynthesis.speak(u);
+      if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+      this.utter(text, rate, { start: () => { started = true; clearTimeout(tm2); }, end: () => end(started), error: () => end(false) });
+      tm2 = setTimeout(() => { if (!started) end(false); }, 3000);   // nach 3 s noch nichts gesprochen: kein Ton
+      tm = setTimeout(() => end(started), maxMs);
     } catch (e) { setTimeout(() => end(false), 0); }
-    return () => { fin = true; clearTimeout(tm); try { speechSynthesis.cancel(); } catch (e) { /* ignorieren */ } };
+    return () => { fin = true; clearTimeout(tm); clearTimeout(tm2); try { speechSynthesis.cancel(); } catch (e) { /* ignorieren */ } };
+  },
+  testHtml: '<div class="opt"><span class="opt-l">Ton</span><button type="button" class="btn btn-outline" id="soundtest">Ton testen</button> <span class="small" id="soundmsg"></span></div>',
+  bindTest(root) {
+    const btn = root.querySelector('#soundtest'), msg = root.querySelector('#soundmsg');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      this.pickVoice();
+      if (!this.speechOk) { msg.textContent = 'Dein Browser kann keine Sprache ausgeben. Die Aufgaben werden dann als Text gezeigt.'; return; }
+      msg.textContent = 'Ton wird abgespielt …';
+      this.sayThen('Dreiundzwanzig plus fünfzehn', 0.95, (ok) => {
+        msg.textContent = ok
+          ? 'Hast du „Dreiundzwanzig plus fünfzehn“ gehört? Wenn nicht: Lautstärke und Ausgabegerät prüfen.'
+          : 'Es kam kein Ton an' + (this.voice ? '. Prüfe Lautstärke und Ausgabegerät.' : ': Auf diesem Gerät ist keine deutsche Stimme installiert (Windows: Einstellungen, Zeit und Sprache, Sprache, Deutsch hinzufügen). Bis dahin werden die Aufgaben als Text gezeigt.');
+      });
+    });
   },
   stop() { try { if (this.speechOk) speechSynthesis.cancel(); } catch (e) { /* ignorieren */ } }
 };

@@ -28,11 +28,11 @@
 
     run(root, cfg, done) {
       const duration = cfg.duration || 240, PER = 18;
-      const st = { good: 0, bad: 0, panels: 0, task: null, t0: 0, tEnd: 0 };
+      const st = { good: 0, bad: 0, panels: 0, task: null, t0: 0, tEnd: 0, log: [] };
       let timer = null, locked = false, to = null;
       root.innerHTML = `
         <div class="m-hud"><div class="m-box"><b id="t">${U.fmtTime(duration)}</b><span>Zeit</span></div>
-        <div class="m-box"><b id="c" class="good">0</b><span>Richtig</span></div><div class="m-box"><b id="w" class="bad">0</b><span>Falsch</span></div></div>
+        <div class="m-box"><b id="c">0</b><span>Panels erledigt</span></div></div>
         <div class="m-bar" id="bar"><i></i></div>
         <div class="m-center"><div class="m-ctx" style="font-size:1.1rem">Lies ab: <b id="ask" style="color:var(--amber);font-size:1.4rem"></b></div>
         <div class="panelgrid" id="grid"></div>
@@ -56,9 +56,9 @@
         let ok = 0;
         want.forEach((w, i) => { if (got[i] === w) ok++; });
         st.good += ok; st.bad += 3 - ok; st.panels++;
-        $('#c').textContent = st.good; $('#w').textContent = st.bad;
-        $('#fb').innerHTML = ok === 3 ? '<b class="good">Alle richtig</b>' : `<b class="bad">${ok} von 3 richtig.</b> Richtig wäre: ${want.join(' ')}`;
-        to = setTimeout(next, ok === 3 ? 250 : 1500);
+        $('#c').textContent = st.panels;
+        st.log.push({ ask: st.task.ask.map(i => st.task.dials[i].letter).join(', '), want, got: got.slice(0, 3), ok });
+        to = setTimeout(next, 150);
       }
       $('#form').addEventListener('submit', (e) => { e.preventDefault(); grade($('#ans').value.trim()); });
       function cleanup() { clearInterval(timer); clearTimeout(to); }
@@ -76,7 +76,8 @@
           cleanup();
           const total = st.good + st.bad;
           const score = Math.max(0, st.good - st.bad * 0.5) / (duration / 6) * 100;
-          done({ score, stats: [{ label: 'Werte richtig', value: st.good }, { label: 'Werte falsch', value: st.bad }, { label: 'Genauigkeit', value: (total ? Math.round(st.good / total * 100) : 0) + ' %' }, { label: 'Panels', value: st.panels }] });
+          done({ score, stats: [{ label: 'Werte richtig', value: st.good }, { label: 'Werte falsch', value: st.bad }, { label: 'Genauigkeit', value: (total ? Math.round(st.good / total * 100) : 0) + ' %' }, { label: 'Panels', value: st.panels }],
+            notes: st.log.some(l => l.ok < 3) ? `<h4>Das lief schief</h4><table class="m-table"><thead><tr><th>Gefragt</th><th>Richtig wäre</th><th>Deine Antwort</th></tr></thead><tbody>${st.log.filter(l => l.ok < 3).slice(0, 15).map(l => `<tr><td>${l.ask}</td><td class="ok nm">${l.want.join(' ')}</td><td class="no nm">${l.got.length ? l.got.join(' ') : '–'}</td></tr>`).join('')}</tbody></table>` : '<h4>Fehlerfrei</h4>Alle Werte waren richtig.' });
         }
       }, 100);
       root._owt = { want: () => st.task.ask.map(i => st.task.dials[i].value) };
