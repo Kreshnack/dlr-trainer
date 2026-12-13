@@ -28,6 +28,9 @@
     window.scrollTo(0, 0);
   }
 
+  const hdr = document.getElementById('siteHeader');
+  const onScroll = () => hdr.classList.toggle('scrolled', window.scrollY > 6);
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
   window.addEventListener('hashchange', route);
   route();
 })();

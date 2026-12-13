@@ -4,14 +4,40 @@
 const App = { root: null, cleanup: null };
 
 /* ---------- Gemeinsame Bausteine ---------- */
-function moduleCard(m) {
-  const best = Store.best(m.id);
-  const g = best ? Grade.of(best.score) : null;
-  return `<a class="mcard" href="#/modul/${m.id}" data-reveal>
-    <span class="mcard-ico">${icon(m.id, 26)}</span>
-    <span class="mcard-body"><b>${m.title}</b><small>${m.blurb}</small></span>
-    <span class="mcard-meta"><i>ca. ${m.testMinutes} Min.</i>${g ? `<em class="badge" style="--c:${Grade.color(g)}" title="Bestnote">${g}</em>` : '<em class="badge empty" title="Noch nicht geübt">–</em>'}</span>
+const CHECK = '<svg class="chk" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor" opacity=".14"/><path d="M5.5 10.4l3 3 6-6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ARROW = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+function modCard(m) {
+  const best = Store.best(m.id), g = best ? Grade.of(best.score) : null;
+  const grp = GROUPS.find(x => x.id === m.group).title;
+  return `<a class="mod-card" href="#/modul/${m.id}" data-group="${m.group}" data-reveal>
+    ${Thumbs.html(m.id)}
+    <div class="mod-body">
+      <span class="mod-grp">${grp}</span>
+      <h3>${m.title}</h3>
+      <p>${m.blurb}</p>
+    </div>
+    <div class="mod-foot"><span class="mod-min">${icon(m.id, 16)} ca. ${m.testMinutes} Min.</span>
+      ${g ? `<em class="badge" style="--c:${Grade.color(g)}" title="Deine beste Note">${g}</em>` : '<span class="mod-go">Üben ' + ARROW + '</span>'}</div>
   </a>`;
+}
+
+/* Filter-Chips nach Kategorie + Kartenraster */
+function modGrid(mods) {
+  const groups = GROUPS.filter(g => mods.some(m => m.group === g.id));
+  return `<div class="filter" role="group" aria-label="Nach Kategorie filtern">
+      <button type="button" class="chip on" data-g="all">Alle <i>${mods.length}</i></button>
+      ${groups.map(g => `<button type="button" class="chip" data-g="${g.id}">${g.title} <i>${mods.filter(m => m.group === g.id).length}</i></button>`).join('')}
+    </div>
+    <div class="mod-grid">${mods.map(modCard).join('')}</div>`;
+}
+function bindFilter(root) {
+  const bar = root.querySelector('.filter'); if (!bar) return;
+  bar.addEventListener('click', (e) => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    bar.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b));
+    root.querySelectorAll('.mod-card').forEach(c => { c.hidden = b.dataset.g !== 'all' && c.dataset.group !== b.dataset.g; });
+  });
 }
 
 function setupReveal(root) {
@@ -19,60 +45,86 @@ function setupReveal(root) {
   if (!('IntersectionObserver' in window) || U.reduced) { els.forEach(e => e.classList.add('in')); return; }
   const io = new IntersectionObserver((entries) => {
     entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
-  }, { threshold: 0.12 });
-  els.forEach((e, i) => { e.style.transitionDelay = (i % 4) * 70 + 'ms'; io.observe(e); });
+  }, { threshold: 0.1 });
+  els.forEach((e, i) => { e.style.transitionDelay = (i % 3) * 70 + 'ms'; io.observe(e); });
 }
 
 /* ---------- Startseite ---------- */
 function pageHome() {
   const mods = Modules.inTestOrder();
   const totalMin = Math.round((mods.reduce((a, m) => a + m.testMinutes, 0) + 10) / 5) * 5;
+  const FEAT = [
+    ['Auf jedem Gerät', 'Am PC, Tablet oder Handy. Nur Tracking und Multitasking gehen mit Maus oder Finger am besten.', '<rect x="3" y="4" width="14" height="10" rx="1.5"/><path d="M7 18h6M10 14v4"/><rect x="16" y="9" width="5" height="9" rx="1.2"/>'],
+    ['Neue Aufgaben jede Runde', 'Was du schon gesehen hast, kommt nicht noch einmal vor. So übst du, statt auswendig zu lernen.', '<path d="M20 12a8 8 0 11-2.7-6M20 4v5h-5"/>'],
+    ['Ohne Konto', 'Du brauchst keine Anmeldung. Deine Ergebnisse bleiben nur in deinem Browser.', '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/>'],
+    ['Auswertung mit Tipps', 'Nach jeder Runde siehst du Note, Fehler und einen Tipp, was du besser machen kannst.', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
+    ['Kompletter Testmodus', `Alle Module hintereinander, ohne Zwischenergebnisse, etwa ${totalMin} Minuten mit Pause.`, '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/>'],
+    ['Echte Aufgabentypen', 'Kopfrechnen, Merkfähigkeit, Konzentration, Raumvorstellung, Tracking und Multitasking.', '<path d="M4 6h16M4 12h16M4 18h10"/>']
+  ];
+  const FAQ = [
+    ['Sind das die echten Aufgaben des DLR?', 'Nein. Die echten Testaufgaben sind nicht öffentlich. Hier übst du die bekannten Aufgabentypen mit eigenen, selbst erstellten Aufgaben. Das ersetzt keine offizielle Vorbereitung.'],
+    ['Muss ich mich anmelden?', 'Nein. Es gibt kein Konto. Deine Ergebnisse werden nur im Browser auf deinem Gerät gespeichert und nirgends hochgeladen.'],
+    ['Wie wird bewertet?', 'Jedes Modul bekommt Punkte von 0 bis 100 und daraus eine Note von A bis F. Im kompletten Test wird aus allen Modulen eine Gesamtnote gebildet.'],
+    ['Wiederholen sich die Aufgaben?', 'Zufällig erzeugte Aufgaben werden mit einer Liste der schon gesehenen abgeglichen. Fragen in Physik und Englisch kommen erst wieder, wenn alle einmal dran waren.'],
+    ['Funktioniert das am Handy?', 'Ja. Rechnen, Quiz und Würfelnetze laufen gut am Handy. Tracking und Multitasking gehen am besten mit einer Maus. Für den Ton im Multitasking sind Kopfhörer sinnvoll.'],
+    ['Wie lange dauert der komplette Test?', `Etwa ${totalMin} Minuten mit Erklärungen und einer kurzen Pause in der Mitte. Du kannst jederzeit abbrechen.`]
+  ];
   App.root.innerHTML = `
-    <section class="hero wrap">
-      <div class="hero-copy">
-        <h1>Dein erster Schritt ins Cockpit</h1>
-        <p class="hero-lead">${mods.length} Module, ein kompletter Testdurchlauf von etwa ${totalMin} Minuten und eine Bewertung von A bis F.</p>
-        <div class="hero-cta">
-          <a class="btn btn-primary btn-lg" href="#/test">Hier gleich starten<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          <a class="btn btn-outline btn-lg" href="#/ergebnisse">Ergebnisse</a>
+    <section class="hero-s">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <span class="pill">Eignungstest für angehende Piloten</span>
+          <h1>Dein erster Schritt ins Cockpit</h1>
+          <ul class="checks">
+            <li>${CHECK}<span><b>${mods.length} Übungsmodule</b> aus den bekannten Testbereichen</span></li>
+            <li>${CHECK}<span><b>Kompletter Testdurchlauf</b> von etwa ${totalMin} Minuten mit Gesamtnote</span></li>
+            <li>${CHECK}<span><b>Bewertung von A bis F</b> nach jeder Runde, mit Tipps</span></li>
+          </ul>
+          <div class="hero-cta">
+            <a class="btn btn-cta btn-lg" href="#/test">Hier gleich starten${ARROW}</a>
+            <a class="btn btn-outline btn-lg" href="#/ergebnisse">Ergebnisse</a>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <figure class="hero-photo"><img src="img/cockpit-1400.jpg" srcset="img/cockpit-800.jpg 800w, img/cockpit-1400.jpg 1400w" sizes="(max-width: 900px) 100vw, 560px" width="1400" height="933" alt="Blick aus dem Cockpit auf die Startbahn, zwei Piloten mit Kopfhörern am Steuer" fetchpriority="high"></figure>
+          <div class="float-card" aria-hidden="true"><span class="fc-l">Beispiel-Auswertung</span><div class="fc-r"><em class="badge xl" style="--c:${Grade.color('B')}">B</em><div><b>Kopfrechnen</b><span>82 von 100 Punkten</span></div></div><div class="mbar"><i style="width:82%;background:${Grade.color('B')}"></i></div></div>
         </div>
       </div>
-      <figure class="hero-photo">
-        <img src="img/cockpit-1400.jpg" srcset="img/cockpit-800.jpg 800w, img/cockpit-1400.jpg 1400w" sizes="(max-width: 860px) 100vw, 560px" width="1400" height="933" alt="Blick aus dem Cockpit auf die Startbahn, zwei Piloten mit Kopfhörern am Steuer" fetchpriority="high">
-      </figure>
     </section>
 
-    <section class="section wrap">
-      <h2 class="h2" data-reveal>Module</h2>
-      <div class="mgrid">${mods.map(m => {
-        const best = Store.best(m.id), g = best ? Grade.of(best.score) : null;
-        return `<a class="mc" href="#/modul/${m.id}" data-reveal>${icon(m.id, 22)}<b>${m.title}</b><small>${m.blurb}</small>
-          <div class="mf"><span>ca. ${m.testMinutes} Min.</span>${g ? `<em class="badge" style="--c:${Grade.color(g)}" title="Beste Note">${g}</em>` : '<em class="badge empty" title="Noch nicht geübt">–</em>'}</div></a>`;
-      }).join('')}</div>
+    <section class="section wrap" id="module">
+      <div class="sec-head" data-reveal><h2 class="h2">Alle Module im Überblick</h2><p>Wähle ein Modul, um es gezielt zu üben. Nach jeder Runde bekommst du eine Note.</p></div>
+      ${modGrid(mods)}
     </section>
 
-    <section class="section wrap">
-      <h2 class="h2" data-reveal>So funktioniert es</h2>
-      <div class="steps">
-        <div class="step" data-reveal><span class="step-n">1</span><h3>Test wählen</h3><p>Ein einzelnes Modul gezielt üben oder den kompletten Testdurchlauf absolvieren, wie am Testtag.</p></div>
-        <div class="step" data-reveal><span class="step-n">2</span><h3>Aufgaben lösen</h3><p>Jede Runde erzeugt neue Aufgaben. Was du schon gesehen hast, kommt nicht noch einmal vor.</p></div>
-        <div class="step" data-reveal><span class="step-n">3</span><h3>Bewertung ansehen</h3><p>Du bekommst je Modul eine Note von A bis F und im kompletten Test eine Gesamtnote mit Stärken und Schwächen.</p></div>
+    <section class="band">
+      <div class="wrap">
+        <h2 class="h2 on-dark" data-reveal>So läuft dein Training</h2>
+        <div class="steps-n">
+          <div class="sn" data-reveal><span>1</span><h3>Test wählen</h3><p>Ein einzelnes Modul gezielt üben oder den kompletten Testdurchlauf absolvieren, wie am Testtag.</p></div>
+          <div class="sn" data-reveal><span>2</span><h3>Aufgaben lösen</h3><p>Jede Runde erzeugt neue Aufgaben unter Zeitdruck. Du siehst sofort, was richtig war.</p></div>
+          <div class="sn" data-reveal><span>3</span><h3>Auswertung ansehen</h3><p>Note, Fehler, Vergleich mit deiner Bestleistung und ein Tipp, wie du dich verbesserst.</p></div>
+        </div>
+        <div class="center"><a class="btn btn-cta btn-lg" href="#/test">Jetzt starten${ARROW}</a></div>
       </div>
     </section>
 
     <section class="section wrap">
-      <h2 class="h2" data-reveal>Bewertung</h2>
+      <div class="sec-head" data-reveal><h2 class="h2">Das bekommst du</h2></div>
+      <div class="feat-grid">${FEAT.map(f => `<div class="feat" data-reveal><span class="feat-i"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${f[2]}</svg></span><h3>${f[0]}</h3><p>${f[1]}</p></div>`).join('')}</div>
+    </section>
+
+    <section class="section wrap">
+      <div class="sec-head" data-reveal><h2 class="h2">Bewertung von A bis F</h2></div>
       <div class="scale">${[['A', '90–100', 'Sehr gut', 'Sehr sicher, auch unter Zeitdruck.'], ['B', '78–89', 'Gut', 'Solide Leistung mit kleinen Lücken.'], ['C', '65–77', 'Befriedigend', 'Mittelfeld. Gezieltes Training lohnt sich.'], ['D', '50–64', 'Ausreichend', 'Knapp. Deutlicher Übungsbedarf.'], ['E', '35–49', 'Mangelhaft', 'Grundlagen noch nicht sicher.'], ['F', '0–34', 'Ungenügend', 'Hier fehlt noch viel Übung.']].map(g => `
-        <div class="scale-item" data-reveal style="--c:${Grade.color(g[0])}"><b>${g[0]}</b><i>${g[1]} Punkte</i><strong>${g[2]}</strong><span>${g[3]}</span></div>`).join('')}
-      </div>
+        <div class="scale-item" data-reveal style="--c:${Grade.color(g[0])}"><b>${g[0]}</b><i>${g[1]} Punkte</i><strong>${g[2]}</strong><span>${g[3]}</span></div>`).join('')}</div>
     </section>
 
-    <section class="section wrap">
-      <div class="notice" data-reveal>
-        <b>Hinweis</b>
-        <p>Dies ist ein privates Übungsangebot und nicht mit dem DLR oder einer Fluggesellschaft verbunden. Die echten Testaufgaben sind nicht öffentlich. Hier üben wir die bekannten Aufgabentypen mit eigenen Aufgaben. Das ersetzt keine offizielle Vorbereitung.</p>
-      </div>
+    <section class="section wrap narrow-s">
+      <div class="sec-head" data-reveal><h2 class="h2">Häufige Fragen</h2></div>
+      <div class="faq" data-reveal>${FAQ.map(f => `<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('')}</div>
     </section>`;
+  bindFilter(App.root);
   setupReveal(App.root);
 }
 
@@ -83,31 +135,27 @@ function pageTest() {
   const lastTest = Store.all().filter(r => r.mod === '__test').pop();
   App.root.innerHTML = `
     <div class="page-head photo" style="--img:url(../img/airport-1400.jpg)"><div class="wrap">
-      <p class="eyebrow">Test</p>
+      <p class="crumbs"><a href="#/">Start</a> <span>›</span> Test</p>
       <h1 class="h1">Was möchtest du tun?</h1>
       <p class="page-lead">Mach den kompletten Test mit allen Modulen oder übe ein einzelnes Modul.</p>
     </div></div>
     <div class="wrap page-body">
       <a class="bigcard" href="#/komplett" data-reveal>
         <div class="bigcard-main">
-          <span class="tag">Wie am Testtag</span>
+          <span class="pill">Wie am Testtag</span>
           <h2>Kompletter Test</h2>
           <p>Alle ${order.length} Module hintereinander, ohne Zwischenergebnisse. Am Ende bekommst du eine Gesamtnote und eine Auswertung je Modul.</p>
           <ul class="chips"><li>ca. ${total + 10} Minuten</li><li>${order.length} Module</li><li>Gesamtnote A–F</li></ul>
         </div>
         <div class="bigcard-side">
-          ${lastTest ? `<span class="small">Letzter Test</span><em class="badge xl" style="--c:${Grade.color(lastTest.grade)}">${lastTest.grade}</em><span class="small">${U.fmtDate(lastTest.t)}</span>` : `<span class="small">Noch kein Test abgeschlossen</span>`}
-          <span class="btn btn-primary">Test beginnen</span>
+          ${lastTest ? `<span class="small">Letzter Test · ${U.fmtDate(lastTest.t)}</span><em class="badge xl" style="--c:${Grade.color(lastTest.grade)}">${lastTest.grade}</em>` : `<span class="small">Noch kein Test abgeschlossen</span>`}
+          <span class="btn btn-cta">Test beginnen${ARROW}</span>
         </div>
       </a>
-
-      <h2 class="h2 sec-title" data-reveal>Einzelne Module</h2>
-      <p class="page-lead small-lead" data-reveal>Wähle ein Modul, um es einzeln zu üben. Du bekommst nach jeder Runde eine Note.</p>
-      ${GROUPS.map(g => {
-        const ms = Modules.byGroup(g.id);
-        return ms.length ? `<div class="group"><h3 class="group-title" data-reveal>${g.title}</h3><div class="mlist">${ms.map(moduleCard).join('')}</div></div>` : '';
-      }).join('')}
+      <div class="sec-head" data-reveal><h2 class="h2">Einzelne Module</h2><p>Wähle ein Modul, um es einzeln zu üben. Du bekommst nach jeder Runde eine Note.</p></div>
+      ${modGrid(order)}
     </div>`;
+  bindFilter(App.root);
   setupReveal(App.root);
 }
 
@@ -161,9 +209,10 @@ function pageModule(id) {
             <div class="opt"><span class="opt-l">${o.label}</span>
               <div class="seg" data-opt="${o.id}">${o.choices.map(c => `<button type="button" data-v="${c.v}" aria-pressed="${String(c.v) === String(opts[o.id])}">${c.label}${c.sub ? `<small>${c.sub}</small>` : ''}</button>`).join('')}</div>
             </div>`).join('')}
-          <button class="btn btn-primary btn-lg" id="go" type="button">Modul starten</button>
+          <button class="btn btn-cta btn-lg" id="go" type="button">Modul starten</button>
         </div>
         <aside class="panel side">
+          <div class="side-thumb">${Thumbs.html(mod.id)}</div>
           <h2 class="h3">Dein Stand</h2>
           ${best ? `<div class="side-grade"><em class="badge xl" style="--c:${Grade.color(Grade.of(best.score))}">${Grade.of(best.score)}</em><div><b>Bestnote</b><span>${Math.round(best.score)} Punkte</span></div></div>
             <p class="small">Letzte Runde: ${Math.round(last.score)} Punkte (${Grade.of(last.score)}) am ${U.fmtDate(last.t)}</p>
@@ -203,7 +252,7 @@ function pageModule(id) {
       <div class="wrap page-body">
         ${resultHtml(mod, res, grade, before, 'single')}
         <div class="row">
-          <button class="btn btn-primary" id="again" type="button">Nochmal</button>
+          <button class="btn btn-cta" id="again" type="button">Nochmal</button>
           <a class="btn btn-outline" href="#/modul/${mod.id}">Einstellungen ändern</a>
           <a class="btn btn-outline" href="#/test">Anderes Modul</a>
         </div>
@@ -247,7 +296,7 @@ function pageComplete() {
           <p class="small">Dauer: etwa <b>${total + 10} Minuten</b> mit Erklärungen und kurzen Pausen.</p>
           <p class="small">Plane einen ruhigen Zeitraum ein, nimm dir Kopfhörer und eine Maus, wenn du hast. Bei Multitasking wird Ton abgespielt.</p>
           <p class="small">Abbrechen ist jederzeit möglich. Dann wird der Test nicht gewertet.</p>
-          <button class="btn btn-primary btn-lg block" id="begin" type="button">Test beginnen</button>
+          <button class="btn btn-cta btn-lg block" id="begin" type="button">Test beginnen</button>
         </aside>
       </div>`;
     App.root.querySelector('#begin').addEventListener('click', () => { Sound.beep(660, 60, 0.02); modIntro(); });
@@ -264,7 +313,7 @@ function pageComplete() {
         <p class="page-lead">${m.blurb}</p>
         <div class="panel"><h2 class="h3">So läuft es ab</h2><ul class="rules">${m.rules.map(r => `<li>${r}</li>`).join('')}</ul>${m.extra || ''}</div>
         <div class="row">
-          <button class="btn btn-primary btn-lg" id="go" type="button">Modul starten</button>
+          <button class="btn btn-cta btn-lg" id="go" type="button">Modul starten</button>
           <a class="btn btn-outline" href="#/test" id="quit">Test abbrechen</a>
         </div>
       </div>`;
@@ -306,7 +355,7 @@ function pageComplete() {
         <h1 class="h1">${pause ? 'Kurze Pause' : 'Gut gemacht'}</h1>
         <p class="page-lead">${pause ? 'Du bist ungefähr bei der Hälfte. Trink etwas, atme durch und mach weiter, wenn du bereit bist.' : 'Das nächste Modul beginnt, wenn du bereit bist.'}</p>
         <p class="small">Als Nächstes: <b>${next.title}</b></p>
-        <button class="btn btn-primary btn-lg" id="next" type="button">Weiter</button>
+        <button class="btn btn-cta btn-lg" id="next" type="button">Weiter</button>
       </div>`;
     App.root.querySelector('#next').addEventListener('click', modIntro);
     window.scrollTo(0, 0);
@@ -337,7 +386,7 @@ function pageComplete() {
           </tbody></table></div>
         </div>
         <div class="row">
-          <a class="btn btn-primary" href="#/komplett" id="retry">Neuen Test starten</a>
+          <a class="btn btn-cta" href="#/komplett" id="retry">Neuen Test starten</a>
           <a class="btn btn-outline" href="#/test">Einzelne Module üben</a>
           <a class="btn btn-outline" href="#/ergebnisse">Alle Ergebnisse</a>
         </div>

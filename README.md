@@ -48,6 +48,7 @@ Ergebnisse und die Liste gesehener Aufgaben liegen im `localStorage` des Browser
 - `css/style.css`, `css/modules.css` – Gestaltung (Seite und Übungen)
 - `js/core.js` – Hilfsfunktionen, Speicher, Bewertung, Modulverwaltung
 - `js/pages.js`, `js/app.js` – Seiten und Navigation
+- `js/thumbs.js` – Vorschaubilder der Modul-Karten
 - `js/tracker.js` – gemeinsamer Baustein für Tracking und Multitasking
 - `js/modules/*.js` – ein Modul pro Datei
 - `js/data/*.js` – Fragenlisten für Physik und Englisch
